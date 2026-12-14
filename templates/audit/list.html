@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Administration</span> <span>/</span> <span>Audit logs</span></div>
+    <h1 class="page-title">Audit logs</h1>
+    <p class="page-subtitle">Immutable record of administrative and security actions. Entries cannot be edited or deleted.</p>
+  </div>
+</div>
+
+<div class="card-soc mb-3">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="filter-field grow">
+        <label class="form-label" for="auditQ">Search</label>
+        <input class="form-control" id="auditQ" type="search" name="q" value="{{ filters.q }}" placeholder="Actor, action, description or target">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="auditAction">Action</label>
+        <select class="form-select" id="auditAction" name="action">
+          <option value="">All actions</option>
+          {% for value, label in actions %}
+            <option value="{{ value }}" {% if filters.action == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="auditStart">From</label>
+        <input class="form-control" id="auditStart" type="date" name="start" value="{{ filters.start }}">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="auditEnd">To</label>
+        <input class="form-control" id="auditEnd" type="date" name="end" value="{{ filters.end }}">
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-filter"/></svg> Filter</button>
+        <a class="btn btn-ghost" href="{% url 'audit:list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card-soc">
+  <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-clipboard"/></svg> Audit entries</h5><div class="card-subtitle">{{ total_count }} entr{{ total_count|pluralize:"y,ies" }} match the current filters.</div></div></div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Description</th><th>Target</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for entry in page_obj %}
+          <tr>
+            <td class="cell-muted" data-label="Time">{{ entry.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td data-label="Actor">{{ entry.actor_username|default:"system" }}</td>
+            <td data-label="Action"><span class="badge-risk badge-neutral">{{ entry.get_action_display }}</span><div class="cell-muted mono">{{ entry.action }}</div></td>
+            <td data-label="Description">{{ entry.description|default:"—" }}</td>
+            <td class="cell-muted" data-label="Target">{% if entry.target_type %}{{ entry.target_type }}{% if entry.target_id %} #{{ entry.target_id }}{% endif %}{% else %}—{% endif %}</td>
+            <td class="mono" data-label="IP">{{ entry.ip_address|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">{% include "partials/empty.html" with icon="clipboard" title="No audit entries" message="Administrative actions will be recorded here." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}My Profile · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Account</span> <span>/</span> <span>My profile</span></div>
+    <h1 class="page-title">My profile</h1>
+    <p class="page-subtitle">Your account details and recent authentication activity.</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}"><svg class="icon icon-sm me-1"><use href="#i-key"/></svg> Change password</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-user"/></svg> Profile details</h5></div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" data-single-submit>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-save"/></svg> Save profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Account</h5></div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="avatar" style="width:52px;height:52px;font-size:1.1rem;">{{ user.initials }}</span>
+          <div>
+            <div class="fw-600">{{ user.display_name|default:user.username }}</div>
+            <div class="text-faint small-2">@{{ user.username }}</div>
+            <span class="badge-risk {{ user.role_badge }} mt-1">{{ user.get_role_display }}</span>
+          </div>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row"><span>Email</span><strong>{{ user.email|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Department</span><strong>{{ user.department|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Job title</span><strong>{{ user.job_title|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Phone</span><strong>{{ user.phone|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Last login</span><strong>{{ user.last_login|date:"d M Y H:i"|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Member since</span><strong>{{ user.date_joined|date:"d M Y" }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-activity"/></svg> My recent logins</h5></div>
+      <div class="card-body">
+        {% for event in recent_events %}
+          <a class="notif-item" href="{% url 'monitoring:event_detail' event.pk %}">
+            <div class="notif-title d-flex justify-content-between gap-2">
+              <span>{{ event.get_event_type_display }}</span>
+              <span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span>
+            </div>
+            <div class="notif-time mono">{{ event.timestamp|date:"d M Y H:i" }} · {{ event.ip_address|default:"unknown IP" }}</div>
+          </a>
+        {% empty %}
+          <p class="text-muted-2 small-2 mb-0">No authentication events recorded for your account yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+<div class="d-flex align-items-center justify-content-center" style="min-height:60vh;">
+  <div class="card-soc" style="max-width:520px; width:100%;">
+    <div class="card-body text-center py-5">
+      <div class="empty-icon" style="color:var(--danger); background:var(--danger-soft); border-color:rgba(248,113,113,.25);">
+        <svg class="icon icon-lg"><use href="#i-{{ icon|default:'alert-triangle' }}"/></svg>
+      </div>
+      <div class="text-faint letter-wide tiny mb-1">Error {{ code|default:"403" }}</div>
+      <h2 class="mb-2" style="font-size:1.35rem;">{{ heading|default:"Access denied" }}</h2>
+      <p class="text-soft small-2 mb-4">
+        {{ reason|default:"You do not have permission to access this resource." }}
+      </p>
+      <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <a class="btn btn-cyber" href="{% url 'dashboard:overview' %}">Back to dashboard</a>
+        <a class="btn btn-ghost" href="javascript:history.back()">Go back</a>
+      </div>
+      {% if user.is_authenticated %}
+        <div class="form-hint mt-4">
+          Signed in as {{ user.username }} ({{ user.get_role_display }}). This event was logged.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

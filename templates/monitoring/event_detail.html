@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Event {{ event.pk }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'monitoring:activity_list' %}">Login activity</a> <span>/</span> <span>Event detail</span></div>
+    <h1 class="page-title">Authentication event</h1>
+    <p class="page-subtitle">{{ event.timestamp|date:"l, d M Y H:i:s" }} · {{ event.get_event_type_display }}</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'monitoring:activity_list' %}"><svg class="icon icon-sm me-1"><use href="#i-arrow-left"/></svg> Back to activity</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <h5 class="card-title-sm mb-0">{{ event.username }}</h5>
+          <span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span>
+          <span class="badge-risk {{ event.risk_badge }}">Risk {{ event.risk_score }} · {{ event.get_risk_level_display }}</span>
+          {% if event.is_simulated %}<span class="badge-risk badge-sim">Simulated data</span>{% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Username</div><div class="detail-value">{{ event.username }}</div></div>
+          <div class="detail-item"><div class="detail-label">Linked account</div><div class="detail-value">{% if event.user %}{{ event.user.display_name|default:event.user.username }} ({{ event.user.get_role_display }}){% else %}<span class="text-faint">No matching application account</span>{% endif %}</div></div>
+          <div class="detail-item"><div class="detail-label">Source IP</div><div class="detail-value mono">{% if event.ip_address %}<a href="{% url 'ip_intelligence:detail' event.ip_address %}">{{ event.ip_address }}</a>{% else %}—{% endif %}</div></div>
+          <div class="detail-item"><div class="detail-label">Timestamp</div><div class="detail-value">{{ event.timestamp|date:"Y-m-d H:i:s T" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Event type</div><div class="detail-value">{{ event.get_event_type_display }}</div></div>
+          <div class="detail-item"><div class="detail-label">Authentication method</div><div class="detail-value">{{ event.auth_method }}</div></div>
+          <div class="detail-item"><div class="detail-label">Origin</div><div class="detail-value">{{ event.source_label }} <span class="chip chip-sm">{{ event.source_system }}</span></div></div>
+          <div class="detail-item"><div class="detail-label">Operating system</div><div class="detail-value">{{ event.operating_system|default:"—" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Failure reason</div><div class="detail-value">{{ event.failure_reason|default:"—" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Recorded</div><div class="detail-value">{{ event.created_at|date:"Y-m-d H:i:s" }}</div></div>
+        </div>
+
+        <div class="divider-soft"></div>
+        <div class="detail-label mb-2">User agent</div>
+        <div class="code-block">{{ event.user_agent|default:"No user agent recorded." }}</div>
+
+        {% if event.raw_line %}
+          <div class="detail-label mb-2 mt-3">Raw log line</div>
+          <div class="code-block">{{ event.raw_line }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-alert-triangle"/></svg> Why this risk score?</h5></div>
+      <div class="card-body">
+        {% if event.risk_reasons %}
+          <ol class="risk-reasons">
+            {% for reason in event.risk_reasons %}<li>{{ reason }}</li>{% endfor %}
+          </ol>
+        {% else %}
+          <p class="text-muted-2 small-2 mb-0">No elevated risk indicators were identified for this event.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-user"/></svg> Other recent events for this account</h5></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Time</th><th>IP</th><th>Result</th><th>Risk</th></tr></thead>
+          <tbody>
+            {% for item in same_user_events %}
+              <tr>
+                <td class="cell-muted">{{ item.timestamp|date:"M d, H:i" }}</td>
+                <td class="mono">{{ item.ip_address|default:"—" }}</td>
+                <td><span class="badge-risk {{ item.status_badge }}">{{ item.get_status_display }}</span></td>
+                <td><span class="badge-risk {{ item.risk_badge }}">{{ item.get_risk_level_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted-2 small-2">No other events for this account.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Triggered alerts</h5></div>
+      <div class="card-body">
+        {% for alert in related_alerts %}
+          <a class="notif-item" href="{% url 'alerts:detail' alert.pk %}">
+            <div class="notif-title d-flex justify-content-between gap-2">
+              <span>{{ alert.title|truncatechars:60 }}</span>
+              <span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span>
+            </div>
+            <div class="notif-time mono">{{ alert.alert_id }} · {{ alert.get_status_display }}</div>
+          </a>
+        {% empty %}
+          <p class="text-muted-2 small-2 mb-0">This event is not linked to an alert.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Recent events from this IP</h5></div>
+      <div class="card-body">
+        {% for item in same_ip_events %}
+          <a class="notif-item" href="{% url 'monitoring:event_detail' item.pk %}">
+            <div class="notif-title d-flex justify-content-between gap-2">
+              <span>{{ item.username }}</span>
+              <span class="badge-risk {{ item.status_badge }}">{{ item.get_status_display }}</span>
+            </div>
+            <div class="notif-time">{{ item.timestamp|date:"M d, H:i" }} · {{ item.get_event_type_display }}</div>
+          </a>
+        {% empty %}
+          <p class="text-muted-2 small-2 mb-0">No other events from this address.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if user.can_manage_incidents and event.ip_address %}
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Response actions</h5></div>
+        <div class="card-body d-flex flex-column gap-2">
+          <form method="post" action="{% url 'ip_intelligence:watch_add_ip' event.ip_address %}">
+            {% csrf_token %}
+            <input type="hidden" name="reason" value="Watched from login event {{ event.event_id }}">
+            <button class="btn btn-ghost w-100" type="submit"><svg class="icon icon-sm me-1"><use href="#i-watch"/></svg> Add IP to watchlist</button>
+          </form>
+          <form method="post" action="{% url 'ip_intelligence:block_add_ip' event.ip_address %}" data-confirm="Block this IP at the application level?">
+            {% csrf_token %}
+            <input type="hidden" name="reason" value="Blocked from login event {{ event.event_id }}">
+            <button class="btn btn-danger-soft w-100" type="submit"><svg class="icon icon-sm me-1"><use href="#i-ban"/></svg> Block IP (application level)</button>
+          </form>
+          <div class="form-hint">Blocking only affects this Django application; no firewall rules are changed.</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

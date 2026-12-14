@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ incident.incident_id }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'incidents:list' %}">Incidents</a> <span>/</span> <span>{{ incident.incident_id }}</span></div>
+    <h1 class="page-title">{{ incident.title }}</h1>
+    <p class="page-subtitle">
+      <span class="badge-risk {{ incident.severity_badge }}">{{ incident.get_severity_display }}</span>
+      <span class="badge-risk {{ incident.status_badge }} ms-1">{{ incident.get_status_display }}</span>
+      <span class="ms-2 text-faint">Opened {{ incident.created_at|date:"d M Y H:i" }} by {{ incident.created_by.username|default:"system" }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="{% url 'incidents:list' %}"><svg class="icon icon-sm me-1"><use href="#i-arrow-left"/></svg> All incidents</a>
+    {% if user.can_manage_incidents %}
+      <a class="btn btn-ghost" href="{% url 'incidents:edit' incident.pk %}"><svg class="icon icon-sm me-1"><use href="#i-edit"/></svg> Edit</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Severity</div><div class="stat-value" style="font-size:1.4rem;"><span class="badge-risk {{ incident.severity_badge }}">{{ incident.get_severity_display }}</span></div><div class="stat-foot">Impact classification</div></div><span class="stat-icon tint-danger"><svg class="icon"><use href="#i-alert-triangle"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Assignee</div><div class="stat-value" style="font-size:1.1rem;">{{ incident.assigned_to.username|default:"Unassigned" }}</div><div class="stat-foot">{{ incident.alerts.count }} linked alert(s)</div></div><span class="stat-icon tint-purple"><svg class="icon"><use href="#i-user"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Linked events</div><div class="stat-value">{{ incident.events.count }}</div><div class="stat-foot">{{ incident.notes.count }} investigation note(s)</div></div><span class="stat-icon tint-warning"><svg class="icon"><use href="#i-activity"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Source IP</div><div class="stat-value mono" style="font-size:1.05rem;">{% if incident.source_ip %}<a class="link-quiet" href="{% url 'ip_intelligence:detail' incident.source_ip %}">{{ incident.source_ip }}</a>{% else %}—{% endif %}</div><div class="stat-foot">{{ incident.username|default:"No single account" }}</div></div><span class="stat-icon tint-success"><svg class="icon"><use href="#i-globe"/></svg></span></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-file-text"/></svg> Summary</h5></div>
+      <div class="card-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Incident ID</div><div class="detail-value mono">{{ incident.incident_id }}</div></div>
+          <div class="detail-item"><div class="detail-label">Username</div><div class="detail-value">{{ incident.username|default:"—" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Created</div><div class="detail-value">{{ incident.created_at|date:"Y-m-d H:i:s" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Last updated</div><div class="detail-value">{{ incident.updated_at|date:"Y-m-d H:i:s" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Closed</div><div class="detail-value">{{ incident.closed_at|date:"Y-m-d H:i"|default:"—" }}</div></div>
+        </div>
+        <div class="divider-soft"></div>
+        <div class="detail-label mb-2">Description</div>
+        <p class="text-soft small-2 mb-0">{{ incident.description|linebreaksbr|default:"No description provided." }}</p>
+        {% if incident.resolution_summary %}
+          <div class="divider-soft"></div>
+          <div class="detail-label mb-2">Resolution summary</div>
+          <div class="note-body">{{ incident.resolution_summary|linebreaksbr }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Linked alerts</h5></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Alert</th><th>Severity</th><th>Status</th><th>Last seen</th></tr></thead>
+          <tbody>
+            {% for alert in alerts %}
+              <tr>
+                <td><a class="cell-primary" href="{% url 'alerts:detail' alert.pk %}">{{ alert.title|truncatechars:48 }}</a><div class="cell-muted mono">{{ alert.alert_id }}</div></td>
+                <td><span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span></td>
+                <td><span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span></td>
+                <td class="cell-muted">{{ alert.last_detected|timesince }} ago</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted-2 small-2">No alerts linked to this incident.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-activity"/></svg> Evidence — login events</h5></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Time</th><th>User</th><th>IP</th><th>Result</th><th>Risk</th><th></th></tr></thead>
+          <tbody>
+            {% for event in events %}
+              <tr>
+                <td class="cell-muted">{{ event.timestamp|date:"M d, H:i:s" }}</td>
+                <td>{{ event.username }}</td>
+                <td class="mono">{{ event.ip_address|default:"—" }}</td>
+                <td><span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span></td>
+                <td><span class="badge-risk {{ event.risk_badge }}">{{ event.risk_score }}</span></td>
+                <td><a class="btn btn-ghost btn-xs" href="{% url 'monitoring:event_detail' event.pk %}">Inspect</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-muted-2 small-2">No events attached to this incident.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-clipboard"/></svg> Investigation notes</h5></div>
+      <div class="card-body">
+        {% for note in notes %}
+          <div class="note-item">
+            <div class="note-meta"><strong>{{ note.author.username|default:"system" }}</strong><span class="text-faint">· {{ note.created_at|date:"d M Y H:i" }}</span></div>
+            <div class="note-body">{{ note.note|linebreaksbr }}</div>
+          </div>
+        {% empty %}
+          <p class="text-muted-2 small-2 mb-0">No investigation notes yet.</p>
+        {% endfor %}
+        {% if user.can_manage_incidents %}
+          <div class="divider-soft"></div>
+          <form method="post" action="{% url 'incidents:add_note' incident.pk %}">
+            {% csrf_token %}
+            <label class="form-label" for="incidentNote">Add investigation note</label>
+            <textarea class="form-control" id="incidentNote" name="note" rows="3" placeholder="Findings, actions taken, evidence references…" required></textarea>
+            <button class="btn btn-cyber mt-2" type="submit"><svg class="icon icon-sm me-1"><use href="#i-save"/></svg> Save note</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    {% if user.can_manage_incidents %}
+      <div class="card-soc">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Update status</h5></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'incidents:status' incident.pk %}">
+            {% csrf_token %}
+            <label class="form-label" for="{{ status_form.status.id_for_label }}">Status</label>
+            {{ status_form.status }}
+            <label class="form-label mt-2" for="{{ status_form.note.id_for_label }}">Note</label>
+            {{ status_form.note }}
+            <button class="btn btn-cyber w-100 mt-2" type="submit">Update status</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-user"/></svg> Assignment</h5></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'incidents:assign' incident.pk %}">
+            {% csrf_token %}
+            <label class="form-label" for="{{ analyst_form.assigned_to.id_for_label }}">Assign to analyst</label>
+            {{ analyst_form.assigned_to }}
+            <button class="btn btn-ghost w-100 mt-2" type="submit">Save assignment</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-clock"/></svg> Timeline</h5></div>
+      <div class="card-body">
+        <div class="timeline">
+          {% for entry in timeline %}
+            <div class="timeline-item">
+              <div class="timeline-action">{{ entry.action }}</div>
+              <div class="timeline-desc">{{ entry.description }}</div>
+              <div class="timeline-meta">{{ entry.actor.username|default:"system" }} · {{ entry.created_at|date:"d M Y H:i" }}</div>
+            </div>
+          {% empty %}
+            <p class="text-muted-2 small-2 mb-0">No timeline entries yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

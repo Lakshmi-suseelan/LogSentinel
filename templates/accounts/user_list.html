@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}User Management · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Administration</span> <span>/</span> <span>Users</span></div>
+    <h1 class="page-title">User management</h1>
+    <p class="page-subtitle">Manage SOC accounts, roles and access status. All changes are audited.</p>
+  </div>
+  <a class="btn btn-cyber" href="{% url 'accounts:user_create' %}"><svg class="icon icon-sm me-1"><use href="#i-plus"/></svg> New user</a>
+</div>
+
+<div class="card-soc mb-3">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="filter-field grow">
+        <label class="form-label" for="userQ">Search</label>
+        <input class="form-control" id="userQ" type="search" name="q" value="{{ q }}" placeholder="Username, email or display name">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="userRole">Role</label>
+        <select class="form-select" id="userRole" name="role">
+          <option value="">All roles</option>
+          {% for value, label in roles %}
+            <option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="userStatus">Status</label>
+        <select class="form-select" id="userStatus" name="status">
+          <option value="">All statuses</option>
+          <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-filter"/></svg> Filter</button>
+        <a class="btn btn-ghost" href="{% url 'accounts:user_list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card-soc">
+  <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-users"/></svg> Accounts</h5><div class="card-subtitle">{{ users|length }} account(s)</div></div></div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>User</th><th>Role</th><th>Department</th><th>Status</th><th>Last login</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for item in users %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar">{{ item.initials }}</span>
+                <div>
+                  <a class="cell-primary" href="{% url 'accounts:user_edit' item.pk %}">{{ item.display_name|default:item.username }}</a>
+                  <div class="cell-muted">@{{ item.username }}{% if item.email %} · {{ item.email }}{% endif %}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-risk {{ item.role_badge }}">{{ item.get_role_display }}</span></td>
+            <td class="cell-muted">{{ item.department|default:"—" }}</td>
+            <td>{% if item.is_active %}<span class="badge-risk badge-low">Active</span>{% else %}<span class="badge-risk badge-neutral">Inactive</span>{% endif %}</td>
+            <td class="cell-muted">{{ item.last_login|date:"d M Y H:i"|default:"Never" }}</td>
+            <td class="text-end">
+              <div class="d-flex gap-1 justify-content-end flex-wrap">
+                <a class="btn btn-ghost btn-xs" href="{% url 'accounts:user_edit' item.pk %}">Edit</a>
+                <a class="btn btn-ghost btn-xs" href="{% url 'accounts:user_set_password' item.pk %}">Password</a>
+                {% if item.pk != user.pk %}
+                  <form method="post" action="{% url 'accounts:user_toggle_active' item.pk %}" data-confirm="{% if item.is_active %}Deactivate{% else %}Reactivate{% endif %} {{ item.username }}?">
+                    {% csrf_token %}
+                    <button class="btn btn-ghost btn-xs" type="submit">{% if item.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">{% include "partials/empty.html" with icon="users" title="No users match" message="Adjust the filters or create a new account." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

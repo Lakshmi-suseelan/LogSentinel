@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit incident{% else %}New incident{% endif %} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'incidents:list' %}">Incidents</a> <span>/</span> <span>{% if mode == 'edit' %}Edit{% else %}New{% endif %}</span></div>
+    <h1 class="page-title">{% if mode == 'edit' %}Edit incident{% else %}Create incident{% endif %}</h1>
+    <p class="page-subtitle">{% if mode == 'edit' %}Update the investigation record.{% else %}Record a new security investigation manually.{% endif %}</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-9">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-folder"/></svg> Incident details</h5></div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" data-single-submit>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-save"/></svg> {% if mode == 'edit' %}Save changes{% else %}Create incident{% endif %}</button>
+            <a class="btn btn-ghost" href="{% if incident %}{% url 'incidents:detail' incident.pk %}{% else %}{% url 'incidents:list' %}{% endif %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-info"/></svg> Guidance</h5></div>
+      <div class="card-body small-2 text-soft">
+        <p>Use incidents for investigations that need ownership, evidence and a documented outcome.</p>
+        <ul class="mb-0 ps-3">
+          <li>Link alerts and events for evidence.</li>
+          <li>Assign an analyst for accountability.</li>
+          <li>Record a resolution summary when closing.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

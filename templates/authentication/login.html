@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ site_name }}{% endblock %}
+
+{% block auth_content %}
+<div class="auth-body">
+  <section class="auth-visual">
+    <div class="auth-brand">
+      <span class="brand-mark"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <div class="brand-text">
+        <div class="brand-name">Sentinel SOC</div>
+        <div class="brand-sub">Login Threat Detection</div>
+      </div>
+    </div>
+
+    <div>
+      <h1 class="auth-title">Monitor every login.<br><span>Detect the threat.</span></h1>
+      <p class="auth-desc">
+        A security-operations workspace for authentication monitoring, brute-force
+        detection, IP intelligence and incident response — built on your own data.
+      </p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="feat-icon"><svg class="icon icon-sm"><use href="#i-radar"/></svg></span>
+          <div><strong>Rule-based detection</strong><span>Brute force, spraying, impossible travel and more.</span></div>
+        </div>
+        <div class="auth-feature">
+          <span class="feat-icon"><svg class="icon icon-sm"><use href="#i-server"/></svg></span>
+          <div><strong>Web &amp; Linux log ingestion</strong><span>Django signals plus auth.log / journal collector.</span></div>
+        </div>
+        <div class="auth-feature">
+          <span class="feat-icon"><svg class="icon icon-sm"><use href="#i-folder"/></svg></span>
+          <div><strong>Alerts to incidents</strong><span>Investigate, annotate and resolve with a full audit trail.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-status-bar">
+      <span><span class="status-dot pulse-dot" style="display:inline-block;vertical-align:-1px;margin-right:6px;"></span>System operational</span>
+      <span>· Authorized monitoring only</span>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="card-soc">
+        <h2 class="auth-card-title">Sign in to your workspace</h2>
+        <p class="auth-card-sub">Use your assigned SOC account credentials.</p>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger auth-alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:login' %}" data-single-submit>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="auth-links mb-3">
+            <span class="text-faint tiny">Sessions expire after inactivity.</span>
+            <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+          </div>
+          <button class="btn btn-cyber w-100" type="submit">
+            <svg class="icon icon-sm me-1"><use href="#i-lock"/></svg> Sign in securely
+          </button>
+        </form>
+
+        {% if debug %}
+          <div class="divider-soft"></div>
+          <div class="form-hint">
+            <svg class="icon icon-sm me-1"><use href="#i-info"/></svg>
+            Demo environment — see the project README for demo account credentials.
+            All logins and actions are recorded in the audit trail.
+          </div>
+        {% endif %}
+      </div>
+      <div class="auth-footer">
+        {{ site_name }} · Login Activity Monitoring &amp; Threat Detection System
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

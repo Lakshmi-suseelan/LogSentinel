@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}IP {{ ip }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'ip_intelligence:list' %}">IP intelligence</a> <span>/</span> <span class="mono">{{ ip }}</span></div>
+    <h1 class="page-title mono">{{ ip }}</h1>
+    <p class="page-subtitle">
+      {% if is_public %}Public address{% else %}Private / reserved address{% endif %}
+      {% if blocked %} · <span class="badge-risk badge-critical">Blocked</span>{% elif watched %} · <span class="badge-risk badge-high">Watched</span>{% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="{% url 'ip_intelligence:list' %}"><svg class="icon icon-sm me-1"><use href="#i-arrow-left"/></svg> All IPs</a>
+    {% if user.can_manage_incidents %}
+      <form method="post" action="{% url 'ip_intelligence:lookup' ip %}">
+        {% csrf_token %}
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-refresh"/></svg> Refresh intelligence</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Total events</div><div class="stat-value">{{ stats.events }}</div><div class="stat-foot">{{ stats.accounts }} distinct account(s)</div></div><span class="stat-icon"><svg class="icon"><use href="#i-activity"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Failures</div><div class="stat-value" style="color:var(--danger);">{{ stats.failures }}</div><div class="stat-foot">{{ stats.successes }} successful</div></div><span class="stat-icon tint-danger"><svg class="icon"><use href="#i-x"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Alerts</div><div class="stat-value" style="color:var(--warning);">{{ stats.alerts }}</div><div class="stat-foot">Alerts naming this IP</div></div><span class="stat-icon tint-warning"><svg class="icon"><use href="#i-bell"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Reputation</div><div class="stat-value" style="font-size:1.1rem;"><span class="badge-risk {{ intel.reputation_badge|default:'badge-neutral' }}">{{ intel.reputation_label|default:"No reputation feed" }}</span></div><div class="stat-foot">Local watch / block state</div></div><span class="stat-icon tint-purple"><svg class="icon"><use href="#i-shield"/></svg></span></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Geolocation &amp; ownership</h5><div class="card-subtitle">Cached from a free public lookup service, or marked simulated</div></div></div>
+      <div class="card-body">
+        {% if intel %}
+          <div class="detail-grid">
+            <div class="detail-item"><div class="detail-label">Location</div><div class="detail-value">{{ intel.display_location }}</div></div>
+            <div class="detail-item"><div class="detail-label">Country</div><div class="detail-value">{{ intel.country|default:"—" }}{% if intel.country_code %} ({{ intel.country_code }}){% endif %}</div></div>
+            <div class="detail-item"><div class="detail-label">Region</div><div class="detail-value">{{ intel.region|default:"—" }}</div></div>
+            <div class="detail-item"><div class="detail-label">City</div><div class="detail-value">{{ intel.city|default:"—" }}</div></div>
+            <div class="detail-item"><div class="detail-label">ISP</div><div class="detail-value">{{ intel.isp|default:"—" }}</div></div>
+            <div class="detail-item"><div class="detail-label">Organisation</div><div class="detail-value">{{ intel.org|default:"—" }}</div></div>
+            <div class="detail-item"><div class="detail-label">ASN</div><div class="detail-value mono">{{ intel.asn|default:"—" }}</div></div>
+            <div class="detail-item"><div class="detail-label">Coordinates</div><div class="detail-value mono">{% if intel.latitude %}{{ intel.latitude }}, {{ intel.longitude }}{% else %}—{% endif %}</div></div>
+            <div class="detail-item"><div class="detail-label">Source</div><div class="detail-value">{{ intel.source }}{% if intel.is_simulated %} <span class="badge-risk badge-sim">simulated</span>{% endif %}</div></div>
+            <div class="detail-item"><div class="detail-label">Last lookup</div><div class="detail-value">{{ intel.looked_up_at|date:"Y-m-d H:i"|default:"Never" }}</div></div>
+          </div>
+          {% if not intel.success %}
+            <div class="alert alert-warning mt-3 mb-0">{{ intel.note|default:"No intelligence was available for this address." }}</div>
+          {% endif %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><svg class="icon icon-lg"><use href="#i-globe"/></svg></div>
+            <h6>No intelligence cached</h6>
+            <p>{% if is_public %}Use “Refresh intelligence” to look up this address.{% else %}Private and reserved addresses are never sent to external services.{% endif %}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-activity"/></svg> Login events from this IP</h5><div class="card-subtitle">Newest first</div></div></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Time</th><th>User</th><th>Result</th><th>Event type</th><th>Risk</th><th></th></tr></thead>
+          <tbody>
+            {% for event in page_obj %}
+              <tr>
+                <td class="cell-muted">{{ event.timestamp|date:"M d, H:i:s" }}</td>
+                <td>{{ event.username }}{% if event.is_simulated %} <span class="badge-risk badge-sim">sim</span>{% endif %}</td>
+                <td><span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span></td>
+                <td class="cell-muted">{{ event.get_event_type_display }}</td>
+                <td><span class="badge-risk {{ event.risk_badge }}">{{ event.risk_score }}</span></td>
+                <td><a class="btn btn-ghost btn-xs" href="{% url 'monitoring:event_detail' event.pk %}">Inspect</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-muted-2 small-2">No login events recorded from this address.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination.html" %}
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Alerts from this IP</h5></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Alert</th><th>Severity</th><th>Status</th><th>Last seen</th></tr></thead>
+          <tbody>
+            {% for alert in alerts %}
+              <tr>
+                <td><a class="cell-primary" href="{% url 'alerts:detail' alert.pk %}">{{ alert.title|truncatechars:52 }}</a><div class="cell-muted mono">{{ alert.alert_id }}</div></td>
+                <td><span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span></td>
+                <td><span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span></td>
+                <td class="cell-muted">{{ alert.last_detected|timesince }} ago</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted-2 small-2">No alerts reference this address.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-watch"/></svg> Watchlist</h5></div>
+      <div class="card-body">
+        {% if watched %}
+          <p class="text-soft small-2">This address is on the watchlist.{% if watch_entry.description %} {{ watch_entry.description }}{% endif %}</p>
+          {% if watch_entry.expires_at %}<p class="text-faint tiny">Expires {{ watch_entry.expires_at|date:"d M Y H:i" }}</p>{% endif %}
+          {% if user.can_manage_incidents %}
+            <form method="post" action="{% url 'ip_intelligence:watch_remove' ip %}" data-confirm="Remove this IP from the watchlist?">
+              {% csrf_token %}
+              <button class="btn btn-ghost w-100" type="submit">Remove from watchlist</button>
+            </form>
+          {% endif %}
+        {% else %}
+          {% if user.can_manage_incidents %}
+            <form method="post" action="{% url 'ip_intelligence:watch_add_ip' ip %}">
+              {% csrf_token %}
+              <label class="form-label" for="watchDesc">Description</label>
+              <input class="form-control mb-2" id="watchDesc" name="description" placeholder="Why are you watching this IP?">
+              <label class="form-label" for="watchReason">Reason</label>
+              <textarea class="form-control mb-2" id="watchReason" name="reason" rows="2"></textarea>
+              <button class="btn btn-cyber w-100" type="submit">Add to watchlist</button>
+            </form>
+          {% else %}
+            <p class="text-muted-2 small-2 mb-0">Not on the watchlist.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-ban"/></svg> Application block</h5></div>
+      <div class="card-body">
+        {% if blocked %}
+          <p class="text-soft small-2">This address is blocked at the application level.</p>
+          {% if block_entry.reason %}<div class="code-block mb-2">{{ block_entry.reason }}</div>{% endif %}
+          {% if user.can_manage_incidents %}
+            <form method="post" action="{% url 'ip_intelligence:block_remove' ip %}" data-confirm="Unblock this IP?">
+              {% csrf_token %}
+              <button class="btn btn-success-soft w-100" type="submit">Unblock IP</button>
+            </form>
+          {% endif %}
+        {% else %}
+          {% if user.can_manage_incidents %}
+            <form method="post" action="{% url 'ip_intelligence:block_add_ip' ip %}" data-confirm="Block this IP at the application level?">
+              {% csrf_token %}
+              <label class="form-label" for="blockReason">Reason <span class="text-critical">*</span></label>
+              <textarea class="form-control mb-2" id="blockReason" name="reason" rows="2" required placeholder="Justification for blocking"></textarea>
+              <label class="form-label" for="blockExpiry">Expires at (optional)</label>
+              <input class="form-control mb-2" id="blockExpiry" type="datetime-local" name="expires_at">
+              <button class="btn btn-danger-soft w-100" type="submit">Block IP</button>
+            </form>
+          {% else %}
+            <p class="text-muted-2 small-2 mb-0">Not blocked.</p>
+          {% endif %}
+        {% endif %}
+        <div class="form-hint mt-2">Blocking only affects this Django application; no operating-system firewall rules are changed.</div>
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-clock"/></svg> Event summary</h5></div>
+      <div class="card-body">
+        <div class="kv-list">
+          <div class="kv-row"><span>Public address</span><strong>{{ is_public|yesno:"Yes,No" }}</strong></div>
+          <div class="kv-row"><span>Successes</span><strong>{{ stats.successes }}</strong></div>
+          <div class="kv-row"><span>Failures</span><strong>{{ stats.failures }}</strong></div>
+          <div class="kv-row"><span>Distinct accounts</span><strong>{{ stats.accounts }}</strong></div>
+          <div class="kv-row"><span>Alerts</span><strong>{{ stats.alerts }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

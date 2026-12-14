@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Incident Management · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Response</span> <span>/</span> <span>Incidents</span></div>
+    <h1 class="page-title">Incident management</h1>
+    <p class="page-subtitle">Track investigations from detection through containment and resolution.</p>
+  </div>
+  {% if user.can_manage_incidents %}
+    <a class="btn btn-cyber" href="{% url 'incidents:create' %}"><svg class="icon icon-sm me-1"><use href="#i-plus"/></svg> New incident</a>
+  {% endif %}
+</div>
+
+<div class="d-flex gap-2 flex-wrap mb-3">
+  <span class="badge-risk badge-high">Open: {{ counts.open }}</span>
+  <span class="badge-risk badge-info">Assigned to me: {{ counts.mine }}</span>
+  <a class="badge-risk badge-neutral" href="{% url 'incidents:list' %}?mine=1">Show mine</a>
+</div>
+
+<div class="card-soc mb-3">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="filter-field grow">
+        <label class="form-label" for="incidentQ">Search</label>
+        <input class="form-control" id="incidentQ" type="search" name="q" value="{{ filters.q }}" placeholder="Incident ID, title, username or IP">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="incidentStatus">Status</label>
+        <select class="form-select" id="incidentStatus" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="incidentSeverity">Severity</label>
+        <select class="form-select" id="incidentSeverity" name="severity">
+          <option value="">All severities</option>
+          {% for value, label in severities %}
+            <option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="incidentMine">Ownership</label>
+        <select class="form-select" id="incidentMine" name="mine">
+          <option value="">All incidents</option>
+          <option value="1" {% if filters.mine == '1' %}selected{% endif %}>Assigned to me</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-filter"/></svg> Filter</button>
+        <a class="btn btn-ghost" href="{% url 'incidents:list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card-soc">
+  <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-folder"/></svg> Incidents</h5><div class="card-subtitle">{{ total_count }} incident(s) match the current filters.</div></div></div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Incident</th><th>Title</th><th>Severity</th><th>Status</th><th>Assignee</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for incident in page_obj %}
+          <tr>
+            <td class="mono" data-label="Incident"><a class="cell-primary" href="{% url 'incidents:detail' incident.pk %}">{{ incident.incident_id }}</a></td>
+            <td data-label="Title">{{ incident.title|truncatechars:60 }}{% if incident.source_ip %}<div class="cell-muted mono">{{ incident.source_ip }}</div>{% endif %}</td>
+            <td data-label="Severity"><span class="badge-risk {{ incident.severity_badge }}">{{ incident.get_severity_display }}</span></td>
+            <td data-label="Status"><span class="badge-risk {{ incident.status_badge }}">{{ incident.get_status_display }}</span></td>
+            <td class="cell-muted" data-label="Assignee">{{ incident.assigned_to.username|default:"Unassigned" }}</td>
+            <td class="cell-muted" data-label="Created">{{ incident.created_at|date:"M d, H:i" }}</td>
+            <td><a class="btn btn-ghost btn-xs" href="{% url 'incidents:detail' incident.pk %}">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">{% include "partials/empty.html" with icon="folder" title="No incidents match" message="Clear the filters or create an incident from an alert." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

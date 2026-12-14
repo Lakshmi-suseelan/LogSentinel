@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Security Overview · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Overview</span> <span>/</span> <span>Security overview</span></div>
+    <h1 class="page-title">Security overview</h1>
+    <p class="page-subtitle">Live authentication posture and detection activity from the monitoring database.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="{% url 'monitoring:activity_list' %}"><svg class="icon icon-sm me-1"><use href="#i-activity"/></svg> Login activity</a>
+    {% if user.can_manage_incidents %}
+      <form method="post" action="{% url 'detection:run_scan' %}">
+        {% csrf_token %}
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-refresh"/></svg> Run detection scan</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Total events</div>
+        <div class="stat-value">{{ stats.total_events }}</div>
+        <div class="stat-foot"><svg class="icon icon-sm"><use href="#i-database"/></svg> {{ stats.events_today }} in the last 24h window</div>
+      </div>
+      <span class="stat-icon"><svg class="icon"><use href="#i-activity"/></svg></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Successful logins</div>
+        <div class="stat-value" style="color:var(--success);">{{ stats.successful }}</div>
+        <div class="stat-foot">{{ stats.failed }} failed attempt(s) recorded</div>
+      </div>
+      <span class="stat-icon tint-success"><svg class="icon"><use href="#i-check"/></svg></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Suspicious events</div>
+        <div class="stat-value" style="color:var(--critical);">{{ stats.suspicious }}</div>
+        <div class="stat-foot">High and critical risk score</div>
+      </div>
+      <span class="stat-icon tint-danger"><svg class="icon"><use href="#i-alert-triangle"/></svg></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Active alerts</div>
+        <div class="stat-value" style="color:var(--warning);">{{ stats.active_alerts }}</div>
+        <div class="stat-foot">{{ stats.open_incidents }} open incident(s) · {{ stats.log_sources }} active source(s)</div>
+      </div>
+      <span class="stat-icon tint-warning"><svg class="icon"><use href="#i-bell"/></svg></span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header">
+        <div>
+          <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-chart"/></svg> Authentication trend</h5>
+          <div class="card-subtitle">Successful vs failed attempts over the last 14 days</div>
+        </div>
+        <a class="tiny text-accent" href="{% url 'analytics:index' %}">Open analytics →</a>
+      </div>
+      <div class="card-body">
+        <div class="chart-box chart-lg"><canvas id="dailyChart"></canvas></div>
+        {{ chart_data.daily|json_script:"dailyChart-data" }}
+        <div data-chart="dailyChart" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-soc" style="height:100%;">
+      <div class="card-header">
+        <div>
+          <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-radar"/></svg> Active alerts by severity</h5>
+          <div class="card-subtitle">{{ stats.active_alerts }} alert(s) awaiting resolution</div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if stats.active_alerts %}
+          <div class="chart-box"><canvas id="severityChart"></canvas></div>
+          {{ chart_data.severity|json_script:"severityChart-data" }}
+          <div data-chart="severityChart" hidden></div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><svg class="icon icon-lg"><use href="#i-check"/></svg></div>
+            <h6>No active alerts</h6>
+            <p>Detection is running; no open alerts need attention right now.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 section-gap">
+  <div class="col-xl-7">
+    <div class="card-soc">
+      <div class="card-header">
+        <div>
+          <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Recent alerts</h5>
+          <div class="card-subtitle">Newest detections across all rules</div>
+        </div>
+        <a class="tiny text-accent" href="{% url 'alerts:list' %}">All alerts →</a>
+      </div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Alert</th><th>Severity</th><th>Status</th><th>Last seen</th></tr></thead>
+          <tbody>
+            {% for alert in recent_alerts %}
+              <tr>
+                <td>
+                  <a class="cell-primary" href="{% url 'alerts:detail' alert.pk %}">{{ alert.title|truncatechars:48 }}</a>
+                  <div class="cell-muted mono">{{ alert.alert_id }}</div>
+                </td>
+                <td><span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span></td>
+                <td><span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span></td>
+                <td class="cell-muted">{{ alert.last_detected|timesince }} ago</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">{% include "partials/empty.html" with icon="bell" title="No alerts yet" message="Alerts will appear here when detection rules match authentication activity." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card-soc" style="height:100%;">
+      <div class="card-header">
+        <div>
+          <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Top high-risk source IPs</h5>
+          <div class="card-subtitle">Highest volume of high/critical events</div>
+        </div>
+        <a class="tiny text-accent" href="{% url 'ip_intelligence:list' %}">IP intelligence →</a>
+      </div>
+      <div class="card-body">
+        {% if chart_data.top_ips.labels %}
+          <div class="chart-box"><canvas id="topIpsChart"></canvas></div>
+          {{ chart_data.top_ips|json_script:"topIpsChart-data" }}
+          <div data-chart="topIpsChart" hidden></div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><svg class="icon icon-lg"><use href="#i-globe"/></svg></div>
+            <h6>No high-risk IPs</h6>
+            <p>Source addresses will be ranked here as risky events accumulate.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 section-gap">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header">
+        <div>
+          <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-activity"/></svg> Latest login activity</h5>
+          <div class="card-subtitle">Most recent normalized authentication events</div>
+        </div>
+        <a class="tiny text-accent" href="{% url 'monitoring:activity_list' %}">View all →</a>
+      </div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Time</th><th>User</th><th>Source IP</th><th>Result</th><th>Risk</th></tr></thead>
+          <tbody>
+            {% for event in recent_events %}
+              <tr>
+                <td class="cell-muted">{{ event.timestamp|date:"M d, H:i" }}</td>
+                <td><a class="cell-primary" href="{% url 'monitoring:event_detail' event.pk %}">{{ event.username }}</a>
+                  {% if event.is_simulated %}<span class="badge-risk badge-sim ms-1">sim</span>{% endif %}
+                </td>
+                <td class="mono">{{ event.ip_address|default:"—" }}</td>
+                <td><span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span></td>
+                <td><span class="badge-risk {{ event.risk_badge }}">{{ event.get_risk_level_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">{% include "partials/empty.html" with icon="activity" title="No login events yet" message="Sign-ins, failed attempts and imported logs will be listed here." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-soc" style="height:100%;">
+      <div class="card-header">
+        <div>
+          <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-users"/></svg> Accounts with most failures</h5>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if chart_data.top_users.labels %}
+          <div class="chart-box"><canvas id="topUsersChart"></canvas></div>
+          {{ chart_data.top_users|json_script:"topUsersChart-data" }}
+          <div data-chart="topUsersChart" hidden></div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><svg class="icon icon-lg"><use href="#i-users"/></svg></div>
+            <h6>No failed attempts</h6>
+            <p>Accounts with repeated failures will be ranked here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-soc section-gap">
+  <div class="card-header">
+    <div>
+      <h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-folder"/></svg> Open incidents</h5>
+      <div class="card-subtitle">Active investigations owned by the response team</div>
+    </div>
+    <a class="tiny text-accent" href="{% url 'incidents:list' %}">Incident management →</a>
+  </div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Incident</th><th>Title</th><th>Severity</th><th>Status</th><th>Assignee</th><th>Created</th></tr></thead>
+      <tbody>
+        {% for incident in open_incident_list %}
+          <tr>
+            <td class="mono"><a class="cell-primary" href="{% url 'incidents:detail' incident.pk %}">{{ incident.incident_id }}</a></td>
+            <td>{{ incident.title|truncatechars:52 }}</td>
+            <td><span class="badge-risk {{ incident.severity_badge }}">{{ incident.get_severity_display }}</span></td>
+            <td><span class="badge-risk {{ incident.status_badge }}">{{ incident.get_status_display }}</span></td>
+            <td class="cell-muted">{{ incident.assigned_to.username|default:"Unassigned" }}</td>
+            <td class="cell-muted">{{ incident.created_at|date:"M d, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">{% include "partials/empty.html" with icon="folder" title="No open incidents" message="Open an incident from an alert or create one directly." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

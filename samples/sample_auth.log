@@ -1,0 +1,143 @@
+2026-12-11T09:06:18+05:30 demo-web01 sshd[4242]: Accepted publickey for carol from 10.20.30.12 port 58110 ssh2: RSA SHA256:demo
+2026-12-11T09:06:20+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-11T09:07:05+05:30 demo-db01 sshd[4242]: Accepted publickey for alice from 10.20.30.11 port 56714 ssh2: RSA SHA256:demo
+2026-12-11T09:07:07+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-11T10:18:35+05:30 demo-bastion sshd[4242]: Accepted publickey for dave from 10.20.30.11 port 53219 ssh2: RSA SHA256:demo
+2026-12-11T10:18:37+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-11T10:18:37+05:30 demo-db01 sshd[4242]: Failed password for dave from 10.20.30.12 port 55999 ssh2
+2026-12-11T10:21:49+05:30 demo-bastion sshd[4242]: Failed password for alice from 10.20.30.21 port 36370 ssh2
+2026-12-11T10:32:01+05:30 demo-db01 sshd[4242]: Accepted publickey for bob from 10.20.30.22 port 64087 ssh2: RSA SHA256:demo
+2026-12-11T10:32:03+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-11T11:51:20+05:30 demo-db01 sshd[4242]: Accepted publickey for carol from 10.20.30.22 port 55837 ssh2: RSA SHA256:demo
+2026-12-11T11:51:22+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-11T11:56:30+05:30 demo-web01 sshd[4242]: Accepted publickey for bob from 10.20.30.21 port 33035 ssh2: RSA SHA256:demo
+2026-12-11T11:56:32+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-11T12:16:36+05:30 demo-db01 sshd[4242]: Accepted publickey for erin from 10.20.30.11 port 32432 ssh2: RSA SHA256:demo
+2026-12-11T12:16:38+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-11T12:52:10+05:30 demo-bastion sshd[4242]: Accepted publickey for bob from 10.20.30.12 port 43009 ssh2: RSA SHA256:demo
+2026-12-11T12:52:12+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-11T12:56:59+05:30 demo-db01 sshd[4242]: Accepted publickey for dave from 10.20.30.12 port 55023 ssh2: RSA SHA256:demo
+2026-12-11T12:57:01+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-11T13:05:17+05:30 demo-web01 sshd[4242]: Accepted publickey for dave from 10.20.30.12 port 62796 ssh2: RSA SHA256:demo
+2026-12-11T13:05:19+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-11T13:09:23+05:30 demo-db01 sshd[4242]: Accepted publickey for erin from 10.20.30.22 port 46598 ssh2: RSA SHA256:demo
+2026-12-11T13:09:25+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-11T13:20:46+05:30 demo-web01 sshd[4242]: Accepted publickey for carol from 10.20.30.11 port 36549 ssh2: RSA SHA256:demo
+2026-12-11T13:20:48+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-11T13:23:05+05:30 demo-bastion sshd[4242]: Accepted publickey for bob from 10.20.30.12 port 30484 ssh2: RSA SHA256:demo
+2026-12-11T13:23:07+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-11T14:34:14+05:30 demo-web01 sshd[4242]: Failed password for bob from 10.20.30.21 port 56667 ssh2
+2026-12-11T14:34:18+05:30 demo-bastion sshd[4242]: Accepted publickey for erin from 10.20.30.21 port 36809 ssh2: RSA SHA256:demo
+2026-12-11T14:34:20+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-11T14:35:08+05:30 demo-db01 sshd[4242]: Accepted publickey for alice from 10.20.30.11 port 54348 ssh2: RSA SHA256:demo
+2026-12-11T14:35:10+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-11T14:47:25+05:30 demo-bastion sshd[4242]: Accepted publickey for carol from 10.20.30.11 port 43377 ssh2: RSA SHA256:demo
+2026-12-11T14:47:27+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-11T15:00:10+05:30 demo-web01 sshd[4242]: Accepted publickey for bob from 10.20.30.11 port 31394 ssh2: RSA SHA256:demo
+2026-12-11T15:00:12+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-11T15:01:35+05:30 demo-web01 sshd[4242]: Accepted publickey for carol from 10.20.30.11 port 37609 ssh2: RSA SHA256:demo
+2026-12-11T15:01:37+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-11T15:18:53+05:30 demo-web01 sshd[4242]: Failed password for dave from 10.20.30.22 port 36344 ssh2
+2026-12-11T15:49:50+05:30 demo-web01 sshd[4242]: Accepted publickey for alice from 10.20.30.21 port 62483 ssh2: RSA SHA256:demo
+2026-12-11T15:49:52+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-11T15:58:56+05:30 demo-db01 sshd[4242]: Accepted publickey for dave from 10.20.30.21 port 48552 ssh2: RSA SHA256:demo
+2026-12-11T15:58:58+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-11T16:06:06+05:30 demo-bastion sshd[4242]: Accepted publickey for carol from 10.20.30.21 port 33645 ssh2: RSA SHA256:demo
+2026-12-11T16:06:08+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-11T16:07:27+05:30 demo-bastion sshd[4242]: Accepted publickey for alice from 10.20.30.11 port 45807 ssh2: RSA SHA256:demo
+2026-12-11T16:07:29+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-11T16:52:28+05:30 demo-web01 sshd[4242]: Accepted publickey for dave from 10.20.30.21 port 53669 ssh2: RSA SHA256:demo
+2026-12-11T16:52:30+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-11T17:06:42+05:30 demo-bastion sshd[4242]: Accepted publickey for alice from 10.20.30.22 port 43801 ssh2: RSA SHA256:demo
+2026-12-11T17:06:44+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-11T17:15:55+05:30 demo-bastion sshd[4242]: Accepted publickey for dave from 10.20.30.12 port 46489 ssh2: RSA SHA256:demo
+2026-12-11T17:15:57+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-11T17:29:10+05:30 demo-web01 sshd[4242]: Accepted publickey for erin from 10.20.30.12 port 39537 ssh2: RSA SHA256:demo
+2026-12-11T17:29:12+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-11T17:32:21+05:30 demo-bastion sshd[4242]: Accepted publickey for bob from 10.20.30.21 port 55189 ssh2: RSA SHA256:demo
+2026-12-11T17:32:23+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T09:45:12+05:30 demo-bastion sshd[4242]: Accepted publickey for bob from 10.20.30.21 port 60290 ssh2: RSA SHA256:demo
+2026-12-12T09:45:14+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T09:46:56+05:30 demo-db01 sshd[4242]: Accepted publickey for carol from 10.20.30.22 port 31807 ssh2: RSA SHA256:demo
+2026-12-12T09:46:58+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T09:50:06+05:30 demo-web01 sshd[4242]: Accepted publickey for alice from 10.20.30.21 port 48734 ssh2: RSA SHA256:demo
+2026-12-12T09:50:08+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-12T09:51:55+05:30 demo-db01 sshd[4242]: Failed password for bob from 10.20.30.21 port 50636 ssh2
+2026-12-12T09:54:47+05:30 demo-db01 sshd[4242]: Accepted publickey for dave from 10.20.30.21 port 44745 ssh2: RSA SHA256:demo
+2026-12-12T09:54:49+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-12T10:05:32+05:30 demo-web01 sshd[4242]: Accepted publickey for bob from 10.20.30.21 port 62166 ssh2: RSA SHA256:demo
+2026-12-12T10:05:34+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T10:08:13+05:30 demo-web01 sshd[4242]: Accepted publickey for alice from 10.20.30.22 port 58500 ssh2: RSA SHA256:demo
+2026-12-12T10:08:15+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-12T10:09:45+05:30 demo-db01 sshd[4242]: Accepted publickey for erin from 10.20.30.21 port 50176 ssh2: RSA SHA256:demo
+2026-12-12T10:09:47+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-12T11:10:57+05:30 demo-bastion sshd[4242]: Accepted publickey for bob from 10.20.30.22 port 30550 ssh2: RSA SHA256:demo
+2026-12-12T11:10:59+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T11:59:24+05:30 demo-web01 sshd[4242]: Accepted publickey for dave from 10.20.30.22 port 43290 ssh2: RSA SHA256:demo
+2026-12-12T11:59:26+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-12T12:01:18+05:30 demo-web01 sshd[4242]: Accepted publickey for carol from 10.20.30.22 port 40406 ssh2: RSA SHA256:demo
+2026-12-12T12:01:20+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T12:03:57+05:30 demo-bastion sshd[4242]: Failed password for erin from 10.20.30.22 port 58774 ssh2
+2026-12-12T12:19:29+05:30 demo-db01 sshd[4242]: Accepted publickey for dave from 10.20.30.22 port 64748 ssh2: RSA SHA256:demo
+2026-12-12T12:19:31+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-12T13:17:43+05:30 demo-db01 sshd[4242]: Accepted publickey for bob from 10.20.30.12 port 52181 ssh2: RSA SHA256:demo
+2026-12-12T13:17:45+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T13:58:29+05:30 demo-db01 sshd[4242]: Accepted publickey for carol from 10.20.30.11 port 57942 ssh2: RSA SHA256:demo
+2026-12-12T13:58:31+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T14:01:32+05:30 demo-db01 sshd[4242]: Accepted publickey for carol from 10.20.30.12 port 30190 ssh2: RSA SHA256:demo
+2026-12-12T14:01:34+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T14:34:18+05:30 demo-db01 sshd[4242]: Accepted publickey for alice from 10.20.30.11 port 42332 ssh2: RSA SHA256:demo
+2026-12-12T14:34:20+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-12T14:48:19+05:30 demo-bastion sshd[4242]: Failed password for dave from 10.20.30.11 port 47434 ssh2
+2026-12-12T15:03:57+05:30 demo-bastion sshd[4242]: Accepted publickey for carol from 10.20.30.21 port 30270 ssh2: RSA SHA256:demo
+2026-12-12T15:03:59+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T15:05:12+05:30 demo-db01 sshd[4242]: Accepted publickey for erin from 10.20.30.22 port 33676 ssh2: RSA SHA256:demo
+2026-12-12T15:05:14+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-12T15:21:35+05:30 demo-bastion sshd[4242]: Failed password for alice from 10.20.30.11 port 47581 ssh2
+2026-12-12T16:01:03+05:30 demo-bastion sshd[4242]: Accepted publickey for alice from 10.20.30.12 port 35502 ssh2: RSA SHA256:demo
+2026-12-12T16:01:05+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-12T16:16:25+05:30 demo-db01 sshd[4242]: Accepted publickey for carol from 10.20.30.11 port 55619 ssh2: RSA SHA256:demo
+2026-12-12T16:16:27+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T16:19:33+05:30 demo-db01 sshd[4242]: Accepted publickey for bob from 10.20.30.22 port 34024 ssh2: RSA SHA256:demo
+2026-12-12T16:19:35+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T16:35:07+05:30 demo-db01 sshd[4242]: Accepted publickey for dave from 10.20.30.22 port 41261 ssh2: RSA SHA256:demo
+2026-12-12T16:35:09+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-12T17:18:34+05:30 demo-bastion sshd[4242]: Accepted publickey for bob from 10.20.30.22 port 48354 ssh2: RSA SHA256:demo
+2026-12-12T17:18:36+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user bob
+2026-12-12T17:20:02+05:30 demo-web01 sshd[4242]: Accepted publickey for erin from 10.20.30.22 port 50903 ssh2: RSA SHA256:demo
+2026-12-12T17:20:04+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user erin
+2026-12-12T17:23:18+05:30 demo-web01 sshd[4242]: Accepted publickey for dave from 10.20.30.11 port 49098 ssh2: RSA SHA256:demo
+2026-12-12T17:23:20+05:30 demo-web01 sshd[4242]: pam_unix(sshd:session): session opened for user dave
+2026-12-12T17:33:54+05:30 demo-bastion sshd[4242]: Accepted publickey for carol from 10.20.30.21 port 36068 ssh2: RSA SHA256:demo
+2026-12-12T17:33:56+05:30 demo-bastion sshd[4242]: pam_unix(sshd:session): session opened for user carol
+2026-12-12T17:58:04+05:30 demo-db01 sshd[4242]: Accepted publickey for alice from 10.20.30.11 port 45709 ssh2: RSA SHA256:demo
+2026-12-12T17:58:06+05:30 demo-db01 sshd[4242]: pam_unix(sshd:session): session opened for user alice
+2026-12-13T16:32:12+05:30 demo-web01 sshd[5153]: Failed publickey for deploy from 198.51.100.23 port 40022 ssh2
+2026-12-13T16:33:12+05:30 demo-web01 sshd[5154]: Invalid user oracle from 198.51.100.23 port 40023
+2026-12-13T16:34:12+05:30 demo-web01 sshd[5154]: Disconnected from invalid user oracle 198.51.100.23 port 40023
+2026-12-13T16:37:12+05:30 demo-web01 sshd[5151]: Failed password for invalid user alice from 198.51.100.77 port 52000 ssh2
+2026-12-13T16:37:57+05:30 demo-web01 sshd[5151]: Failed password for invalid user bob from 198.51.100.77 port 52001 ssh2
+2026-12-13T16:38:42+05:30 demo-web01 sshd[5151]: Failed password for invalid user carol from 198.51.100.77 port 52002 ssh2
+2026-12-13T16:39:12+05:30 demo-db01 sshd[5152]: Failed password for srv-admin from 203.0.113.55 port 60000 ssh2
+2026-12-13T16:39:27+05:30 demo-web01 sshd[5151]: Failed password for invalid user dave from 198.51.100.77 port 52003 ssh2
+2026-12-13T16:39:42+05:30 demo-db01 sshd[5152]: Failed password for srv-admin from 203.0.113.55 port 60001 ssh2
+2026-12-13T16:40:12+05:30 demo-web01 sshd[5151]: Failed password for invalid user erin from 198.51.100.77 port 52004 ssh2
+2026-12-13T16:40:12+05:30 demo-db01 sshd[5152]: Failed password for srv-admin from 203.0.113.55 port 60002 ssh2
+2026-12-13T16:40:42+05:30 demo-db01 sshd[5152]: Failed password for srv-admin from 203.0.113.55 port 60003 ssh2
+2026-12-13T16:40:57+05:30 demo-web01 sshd[5151]: Failed password for invalid user frank from 198.51.100.77 port 52005 ssh2
+2026-12-13T16:41:12+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41000 ssh2
+2026-12-13T16:41:12+05:30 demo-db01 sshd[5152]: Failed password for srv-admin from 203.0.113.55 port 60004 ssh2
+2026-12-13T16:41:30+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41001 ssh2
+2026-12-13T16:41:42+05:30 demo-db01 sshd[5152]: Failed password for srv-admin from 203.0.113.55 port 60005 ssh2
+2026-12-13T16:41:48+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41002 ssh2
+2026-12-13T16:42:06+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41003 ssh2
+2026-12-13T16:42:24+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41004 ssh2
+2026-12-13T16:42:42+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41005 ssh2
+2026-12-13T16:43:00+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41006 ssh2
+2026-12-13T16:43:18+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41007 ssh2
+2026-12-13T16:43:36+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41008 ssh2
+2026-12-13T16:43:54+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41009 ssh2
+2026-12-13T16:44:12+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41010 ssh2
+2026-12-13T16:44:12+05:30 demo-db01 sshd[5152]: Accepted password for srv-admin from 203.0.113.55 port 60123 ssh2
+2026-12-13T16:44:13+05:30 demo-db01 sshd[5152]: pam_unix(sshd:session): session opened for user srv-admin
+2026-12-13T16:44:30+05:30 demo-bastion sshd[5150]: Failed password for admin from 198.51.100.23 port 41011 ssh2

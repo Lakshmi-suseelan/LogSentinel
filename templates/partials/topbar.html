@@ -1,0 +1,75 @@
+<header class="topbar">
+  <button class="icon-btn" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+    <svg class="icon"><use href="#i-menu"/></svg>
+  </button>
+
+  <form class="topbar-search" method="get" action="{% url 'monitoring:activity_list' %}" role="search">
+    <svg class="icon"><use href="#i-search"/></svg>
+    <input type="search" name="q" placeholder="Search username, IP, reason…" value="{{ request.GET.q|default:'' }}" aria-label="Search login activity">
+  </form>
+
+  <div class="topbar-spacer"></div>
+
+  {% if user.is_authenticated %}
+    <div class="dropdown">
+      <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <svg class="icon"><use href="#i-bell"/></svg>
+        {% if unread_notification_count %}
+          <span class="notif-dot">{{ unread_notification_count }}</span>
+        {% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end notif-menu">
+        <div class="d-flex justify-content-between align-items-center px-2 py-1">
+          <span class="dropdown-header p-0">Notifications</span>
+          <a href="{% url 'alerts:notifications' %}" class="tiny text-accent">View all</a>
+        </div>
+        <div class="dropdown-divider"></div>
+        {% for notification in unread_notifications %}
+          <a class="notif-item" href="{% if notification.alert_id %}{% url 'alerts:detail' notification.alert_id %}{% else %}{% url 'alerts:notifications' %}{% endif %}">
+            <div class="notif-title">
+              <span class="badge-risk {{ notification.severity_badge }}">{{ notification.get_severity_display }}</span>
+              <span>{{ notification.message|truncatechars:80 }}</span>
+            </div>
+            <div class="notif-time">{{ notification.created_at|timesince }} ago</div>
+          </a>
+        {% empty %}
+          <div class="px-3 py-4 text-center text-faint tiny">No unread notifications</div>
+        {% endfor %}
+        {% if unread_notification_count %}
+          <div class="dropdown-divider"></div>
+          <form method="post" action="{% url 'alerts:notifications_read_all' %}" class="px-2 pb-1">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-xs w-100" type="submit">Mark all as read</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <button class="user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="avatar">{{ user.initials }}</span>
+        <span class="user-meta">
+          <span class="name d-block">{{ user.display_name|default:user.username }}</span>
+          <span class="role">{{ user.get_role_display }}</span>
+        </span>
+        <svg class="icon icon-sm text-faint"><use href="#i-chevron-down"/></svg>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <div class="px-3 py-2">
+          <div class="fw-600">{{ user.get_full_name|default:user.username }}</div>
+          <div class="tiny text-faint">{{ user.email|default:"No email set" }}</div>
+          <div class="mt-1"><span class="badge-risk {{ user.role_badge }}">{{ user.get_role_display }}</span></div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="{% url 'accounts:profile' %}"><svg class="icon icon-sm"><use href="#i-user"/></svg> My profile</a>
+        <a class="dropdown-item" href="{% url 'accounts:password_change' %}"><svg class="icon icon-sm"><use href="#i-key"/></svg> Change password</a>
+        <a class="dropdown-item" href="{% url 'alerts:notifications' %}"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Notifications</a>
+        <div class="dropdown-divider"></div>
+        <form method="post" action="{% url 'accounts:logout' %}" class="px-1">
+          {% csrf_token %}
+          <button type="submit" class="dropdown-item w-100 text-start"><svg class="icon icon-sm"><use href="#i-logout"/></svg> Sign out</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</header>

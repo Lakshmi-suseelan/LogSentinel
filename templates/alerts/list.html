@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Security Alerts · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Detection</span> <span>/</span> <span>Alerts</span></div>
+    <h1 class="page-title">Security alerts</h1>
+    <p class="page-subtitle">Deduplicated detections from the rule engine, ready for triage.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-ghost" href="{% url 'alerts:notifications' %}"><svg class="icon icon-sm me-1"><use href="#i-bell"/></svg> Notifications</a>
+  </div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap mb-3">
+  <span class="badge-risk badge-high">Active: {{ counts.active }}</span>
+  <span class="badge-risk badge-critical">Critical: {{ counts.critical }}</span>
+  <span class="badge-risk badge-info">New: {{ counts.new }}</span>
+</div>
+
+<div class="card-soc mb-3">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="filter-field grow">
+        <label class="form-label" for="alertQ">Search</label>
+        <input class="form-control" id="alertQ" type="search" name="q" value="{{ filters.q }}" placeholder="Alert ID, title, username or IP">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="alertSeverity">Severity</label>
+        <select class="form-select" id="alertSeverity" name="severity">
+          <option value="">All severities</option>
+          {% for value, label in severities %}
+            <option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="alertStatus">Status</label>
+        <select class="form-select" id="alertStatus" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="alertType">Detection</label>
+        <select class="form-select" id="alertType" name="detection_type">
+          <option value="">All detections</option>
+          {% for value, label in detection_types %}
+            <option value="{{ value }}" {% if filters.detection_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-filter"/></svg> Filter</button>
+        <a class="btn btn-ghost" href="{% url 'alerts:list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card-soc">
+  <div class="card-header">
+    <div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Alerts</h5><div class="card-subtitle">{{ total_count }} alert(s) match the current filters.</div></div>
+  </div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Alert</th><th>Detection</th><th>Severity</th><th>Status</th><th>Source</th><th>Events</th><th>Last seen</th><th></th></tr></thead>
+      <tbody>
+        {% for alert in page_obj %}
+          <tr>
+            <td data-label="Alert">
+              <a class="cell-primary" href="{% url 'alerts:detail' alert.pk %}">{{ alert.title|truncatechars:58 }}</a>
+              <div class="cell-muted mono">{{ alert.alert_id }}{% if alert.username %} · {{ alert.username }}{% endif %}</div>
+            </td>
+            <td class="cell-muted" data-label="Detection">{{ alert.rule.name|default:alert.detection_type|truncatechars:30 }}</td>
+            <td data-label="Severity"><span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span></td>
+            <td data-label="Status"><span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span></td>
+            <td class="mono" data-label="Source">{{ alert.source_ip|default:"—" }}</td>
+            <td class="cell-muted" data-label="Events">{{ alert.event_count }}</td>
+            <td class="cell-muted" data-label="Last seen">{{ alert.last_detected|timesince }} ago</td>
+            <td><a class="btn btn-ghost btn-xs" href="{% url 'alerts:detail' alert.pk %}">Investigate</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">{% include "partials/empty.html" with icon="bell" title="No alerts match" message="Clear the filters or run a detection scan to create alerts." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

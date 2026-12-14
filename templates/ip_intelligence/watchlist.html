@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}IP Watchlist · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Response</span> <span>/</span> <span>IP watchlist</span></div>
+    <h1 class="page-title">IP watchlist</h1>
+    <p class="page-subtitle">Addresses under heightened monitoring. Risk scoring increases for events from these IPs.</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'ip_intelligence:list' %}"><svg class="icon icon-sm me-1"><use href="#i-globe"/></svg> IP intelligence</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-watch"/></svg> Watched addresses</h5><div class="card-subtitle">{{ entries|length }} active watchlist entr{{ entries|length|pluralize:"y,ies" }}</div></div></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>IP address</th><th>Description</th><th>Events</th><th>Added by</th><th>Expires</th><th></th></tr></thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td class="mono"><a class="cell-primary" href="{% url 'ip_intelligence:detail' entry.ip %}">{{ entry.ip }}</a></td>
+                <td class="cell-muted">{{ entry.description|default:entry.reason|default:"—"|truncatechars:50 }}</td>
+                <td>{{ entry.event_count }}</td>
+                <td class="cell-muted">{{ entry.added_by.username|default:"system" }}</td>
+                <td class="cell-muted">{% if entry.expires_at %}{{ entry.expires_at|date:"d M Y H:i" }}{% if entry.is_expired %} <span class="badge-risk badge-neutral">expired</span>{% endif %}{% else %}Indefinite{% endif %}</td>
+                <td>
+                  {% if user.can_manage_incidents %}
+                    <form method="post" action="{% url 'ip_intelligence:watch_remove' entry.ip %}" data-confirm="Remove this IP from the watchlist?">
+                      {% csrf_token %}
+                      <button class="btn btn-ghost btn-xs" type="submit">Remove</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">{% include "partials/empty.html" with icon="watch" title="Watchlist is empty" message="Add suspicious addresses to increase monitoring and risk weighting." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-plus"/></svg> Add to watchlist</h5></div>
+      <div class="card-body">
+        {% if user.can_manage_incidents %}
+          <form method="post" action="{% url 'ip_intelligence:watch_add' %}" data-single-submit>
+            {% csrf_token %}
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.ip.id_for_label }}">IP address</label>
+              {{ form.ip }}
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+              {{ form.description }}
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.reason.id_for_label }}">Reason</label>
+              {{ form.reason }}
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.expires_at.id_for_label }}">Expires at</label>
+              {{ form.expires_at }}
+              <div class="form-text">Optional — leave blank for indefinite monitoring.</div>
+            </div>
+            <button class="btn btn-cyber w-100" type="submit">Add to watchlist</button>
+          </form>
+        {% else %}
+          <p class="text-muted-2 small-2 mb-0">Your role can view the watchlist but not modify it.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

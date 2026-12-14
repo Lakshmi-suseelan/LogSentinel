@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}{{ alert.alert_id }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'alerts:list' %}">Security alerts</a> <span>/</span> <span>{{ alert.alert_id }}</span></div>
+    <h1 class="page-title">{{ alert.title }}</h1>
+    <p class="page-subtitle">
+      {{ alert.get_detection_type_display|default:alert.detection_type }} ·
+      first seen {{ alert.first_detected|date:"d M Y H:i" }} ·
+      last seen {{ alert.last_detected|timesince }} ago
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="{% url 'alerts:list' %}"><svg class="icon icon-sm me-1"><use href="#i-arrow-left"/></svg> All alerts</a>
+    {% if user.can_manage_incidents %}
+      <form method="post" action="{% url 'alerts:create_incident' alert.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-folder"/></svg> Create incident</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Severity</div>
+        <div class="stat-value" style="font-size:1.4rem;"><span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span></div>
+        <div class="stat-foot">Detection rule severity</div>
+      </div>
+      <span class="stat-icon tint-danger"><svg class="icon"><use href="#i-alert-triangle"/></svg></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Status</div>
+        <div class="stat-value" style="font-size:1.4rem;"><span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span></div>
+        <div class="stat-foot">{% if alert.is_active %}Awaiting triage{% else %}Closed{% endif %}</div>
+      </div>
+      <span class="stat-icon"><svg class="icon"><use href="#i-bell"/></svg></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Events linked</div>
+        <div class="stat-value">{{ alert.event_count }}</div>
+        <div class="stat-foot">Deduplicated in this alert</div>
+      </div>
+      <span class="stat-icon tint-warning"><svg class="icon"><use href="#i-activity"/></svg></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-label">Source IP</div>
+        <div class="stat-value mono" style="font-size:1.05rem;">
+          {% if alert.source_ip %}<a class="link-quiet" href="{% url 'ip_intelligence:detail' alert.source_ip %}">{{ alert.source_ip }}</a>{% else %}—{% endif %}
+        </div>
+        <div class="stat-foot">{{ alert.username|default:"No single account" }}</div>
+      </div>
+      <span class="stat-icon tint-purple"><svg class="icon"><use href="#i-globe"/></svg></span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header">
+        <div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-info"/></svg> Alert detail</h5><div class="card-subtitle mono">{{ alert.alert_id }}</div></div>
+        <span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span>
+      </div>
+      <div class="card-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Detection rule</div><div class="detail-value">{{ alert.rule.name|default:alert.detection_type }}</div></div>
+          <div class="detail-item"><div class="detail-label">Detection type</div><div class="detail-value mono">{{ alert.detection_type }}</div></div>
+          <div class="detail-item"><div class="detail-label">Username</div><div class="detail-value">{{ alert.username|default:"—" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Source IP</div><div class="detail-value mono">{{ alert.source_ip|default:"—" }}</div></div>
+          <div class="detail-item"><div class="detail-label">First detected</div><div class="detail-value">{{ alert.first_detected|date:"Y-m-d H:i:s" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Last detected</div><div class="detail-value">{{ alert.last_detected|date:"Y-m-d H:i:s" }}</div></div>
+          <div class="detail-item"><div class="detail-label">Acknowledged by</div><div class="detail-value">{{ alert.acknowledged_by.username|default:"—" }}{% if alert.acknowledged_at %} <span class="text-faint tiny">· {{ alert.acknowledged_at|date:"d M H:i" }}</span>{% endif %}</div></div>
+          <div class="detail-item"><div class="detail-label">Resolved by</div><div class="detail-value">{{ alert.resolved_by.username|default:"—" }}{% if alert.resolved_at %} <span class="text-faint tiny">· {{ alert.resolved_at|date:"d M H:i" }}</span>{% endif %}</div></div>
+        </div>
+
+        <div class="divider-soft"></div>
+        <div class="detail-label mb-2">What was detected</div>
+        <p class="text-soft small-2 mb-0">{{ alert.description|linebreaksbr }}</p>
+
+        {% if alert.recommended_steps %}
+          <div class="divider-soft"></div>
+          <div class="detail-label mb-2">Recommended response steps</div>
+          <div class="code-block">{{ alert.recommended_steps }}</div>
+        {% endif %}
+
+        {% if alert.resolution_note %}
+          <div class="divider-soft"></div>
+          <div class="detail-label mb-2">Resolution note</div>
+          <div class="note-body">{{ alert.resolution_note|linebreaksbr }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-activity"/></svg> Related login events</h5><div class="card-subtitle">Newest events contributing to this alert</div></div></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Time</th><th>User</th><th>Source IP</th><th>Result</th><th>Risk</th><th></th></tr></thead>
+          <tbody>
+            {% for event in related_events %}
+              <tr>
+                <td class="cell-muted">{{ event.timestamp|date:"M d, H:i:s" }}</td>
+                <td>{{ event.username }}{% if event.is_simulated %} <span class="badge-risk badge-sim">sim</span>{% endif %}</td>
+                <td class="mono">{{ event.ip_address|default:"—" }}</td>
+                <td><span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span></td>
+                <td><span class="badge-risk {{ event.risk_badge }}">{{ event.risk_score }}</span></td>
+                <td><a class="btn btn-ghost btn-xs" href="{% url 'monitoring:event_detail' event.pk %}">Inspect</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-muted-2 small-2">No individual events are linked to this alert.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-clipboard"/></svg> Investigation notes</h5><div class="card-subtitle">{{ notes|length }} note(s) recorded</div></div></div>
+      <div class="card-body">
+        {% for note in notes %}
+          <div class="note-item">
+            <div class="note-meta">
+              <span class="badge-risk badge-neutral">{{ note.get_kind_display }}</span>
+              <strong>{{ note.author.username|default:"system" }}</strong>
+              <span class="text-faint">· {{ note.created_at|date:"d M Y H:i" }}</span>
+            </div>
+            <div class="note-body">{{ note.note|linebreaksbr }}</div>
+          </div>
+        {% empty %}
+          <p class="text-muted-2 small-2 mb-0">No investigation notes yet.</p>
+        {% endfor %}
+
+        {% if user.can_manage_incidents %}
+          <div class="divider-soft"></div>
+          <form method="post" action="{% url 'alerts:add_note' alert.pk %}">
+            {% csrf_token %}
+            <label class="form-label" for="alertNote">Add a note</label>
+            <textarea class="form-control" id="alertNote" name="note" rows="3" placeholder="Document your triage steps, findings or escalation." required></textarea>
+            <button class="btn btn-cyber mt-2" type="submit"><svg class="icon icon-sm me-1"><use href="#i-save"/></svg> Save note</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    {% if user.can_manage_incidents %}
+      <div class="card-soc">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Update status</h5></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'alerts:update_status' alert.pk %}">
+            {% csrf_token %}
+            <label class="form-label" for="alertStatus">New status</label>
+            <select class="form-select mb-2" id="alertStatus" name="status">
+              {% for value, label in statuses %}
+                <option value="{{ value }}" {% if alert.status == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <label class="form-label" for="statusNote">Note (required for closing)</label>
+            <textarea class="form-control mb-2" id="statusNote" name="note" rows="2" placeholder="Reason for the change"></textarea>
+            <button class="btn btn-cyber w-100" type="submit">Apply status</button>
+          </form>
+          <div class="form-hint mt-2">Status changes are recorded in the audit trail.</div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-folder"/></svg> Linked incidents</h5></div>
+      <div class="card-body">
+        {% for incident in incidents %}
+          <a class="notif-item" href="{% url 'incidents:detail' incident.pk %}">
+            <div class="notif-title d-flex justify-content-between gap-2">
+              <span class="mono">{{ incident.incident_id }}</span>
+              <span class="badge-risk {{ incident.status_badge }}">{{ incident.get_status_display }}</span>
+            </div>
+            <div class="notif-time">{{ incident.title|truncatechars:60 }}</div>
+          </a>
+        {% empty %}
+          <p class="text-muted-2 small-2 mb-0">This alert has not been escalated to an incident.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if user.can_manage_incidents and alert.source_ip %}
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-ban"/></svg> Source IP actions</h5></div>
+        <div class="card-body d-flex flex-column gap-2">
+          <a class="btn btn-ghost w-100" href="{% url 'ip_intelligence:detail' alert.source_ip %}"><svg class="icon icon-sm me-1"><use href="#i-globe"/></svg> View IP intelligence</a>
+          <form method="post" action="{% url 'ip_intelligence:watch_add_ip' alert.source_ip %}">
+            {% csrf_token %}
+            <input type="hidden" name="reason" value="Watched from alert {{ alert.alert_id }}">
+            <button class="btn btn-ghost w-100" type="submit"><svg class="icon icon-sm me-1"><use href="#i-watch"/></svg> Add to watchlist</button>
+          </form>
+          <form method="post" action="{% url 'ip_intelligence:block_add_ip' alert.source_ip %}" data-confirm="Block this IP at the application level?">
+            {% csrf_token %}
+            <input type="hidden" name="reason" value="Blocked from alert {{ alert.alert_id }}">
+            <button class="btn btn-danger-soft w-100" type="submit"><svg class="icon icon-sm me-1"><use href="#i-ban"/></svg> Block IP</button>
+          </form>
+          <div class="form-hint">Blocks affect only this Django application; no firewall rules are changed.</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

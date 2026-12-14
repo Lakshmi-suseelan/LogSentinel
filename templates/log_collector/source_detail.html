@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ source.name }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'log_collector:sources' %}">Log sources</a> <span>/</span> <span>{{ source.name }}</span></div>
+    <h1 class="page-title">{{ source.name }}</h1>
+    <p class="page-subtitle">
+      {{ source.get_source_type_display }}
+      {% if source.hostname %} · {{ source.hostname }}{% endif %}
+      · <span class="badge-risk {{ source.health_badge }}">{{ source.get_health_display }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="{% url 'log_collector:sources' %}"><svg class="icon icon-sm me-1"><use href="#i-arrow-left"/></svg> All sources</a>
+    {% if user.can_manage_security and source.can_read_locally %}
+      <form method="post" action="{% url 'log_collector:source_collect' source.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-refresh"/></svg> Collect now</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Events collected</div><div class="stat-value">{{ event_count }}</div><div class="stat-foot">{{ source.events_ingested }} ingested by this source</div></div><span class="stat-icon"><svg class="icon"><use href="#i-database"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Health</div><div class="stat-value" style="font-size:1.2rem;"><span class="badge-risk {{ source.health_badge }}">{{ source.get_health_display }}</span></div><div class="stat-foot">{{ source.status_message|default:"No outstanding issues"|truncatechars:46 }}</div></div><span class="stat-icon tint-success"><svg class="icon"><use href="#i-shield"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Last ingest</div><div class="stat-value" style="font-size:1.1rem;">{{ source.last_ingested_at|date:"d M H:i"|default:"Never" }}</div><div class="stat-foot">Byte position {{ source.last_position }}</div></div><span class="stat-icon tint-warning"><svg class="icon"><use href="#i-clock"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">State</div><div class="stat-value" style="font-size:1.2rem;">{% if source.is_active %}<span class="text-success">Active</span>{% else %}<span class="text-muted-2">Disabled</span>{% endif %}</div><div class="stat-foot">{% if source.can_read_locally %}Incremental file reader{% else %}Push / web ingestion{% endif %}</div></div><span class="stat-icon tint-purple"><svg class="icon"><use href="#i-server"/></svg></span></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-activity"/></svg> Recent events</h5><div class="card-subtitle">Newest normalized events from this source</div></div></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Time</th><th>User</th><th>Source IP</th><th>Result</th><th>Risk</th><th></th></tr></thead>
+          <tbody>
+            {% for event in page_obj %}
+              <tr>
+                <td class="cell-muted">{{ event.timestamp|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ event.username }}{% if event.is_simulated %} <span class="badge-risk badge-sim">sim</span>{% endif %}</td>
+                <td class="mono">{{ event.ip_address|default:"—" }}</td>
+                <td><span class="badge-risk {{ event.status_badge }}">{{ event.get_status_display }}</span></td>
+                <td><span class="badge-risk {{ event.risk_badge }}">{{ event.risk_score }}</span></td>
+                <td><a class="btn btn-ghost btn-xs" href="{% url 'monitoring:event_detail' event.pk %}">Inspect</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">{% include "partials/empty.html" with icon="activity" title="No events from this source" message="Collect the log or push lines through the collector API." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination.html" %}
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-info"/></svg> Source configuration</h5></div>
+      <div class="card-body">
+        <div class="kv-list">
+          <div class="kv-row"><span>Type</span><strong>{{ source.get_source_type_display }}</strong></div>
+          <div class="kv-row"><span>Hostname</span><strong>{{ source.hostname|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Path</span><strong class="mono">{{ source.path|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Last checked</span><strong>{{ source.last_checked_at|date:"d M H:i"|default:"—" }}</strong></div>
+          <div class="kv-row"><span>Last size</span><strong>{{ source.last_size }} bytes</strong></div>
+          <div class="kv-row"><span>Created by</span><strong>{{ source.created_by.username|default:"system" }}</strong></div>
+          <div class="kv-row"><span>Created</span><strong>{{ source.created_at|date:"d M Y" }}</strong></div>
+        </div>
+        {% if user.can_manage_security %}
+          <div class="divider-soft"></div>
+          <form method="post" action="{% url 'log_collector:source_toggle' source.pk %}">
+            {% csrf_token %}
+            <button class="btn {% if source.is_active %}btn-danger-soft{% else %}btn-success-soft{% endif %} w-100" type="submit">
+              {% if source.is_active %}Disable source{% else %}Enable source{% endif %}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if source.status_message %}
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-alert-triangle"/></svg> Health message</h5></div>
+        <div class="card-body small-2 text-soft">{{ source.status_message }}</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

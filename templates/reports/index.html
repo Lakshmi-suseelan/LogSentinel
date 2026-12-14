@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Analytics · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Reporting</span> <span>/</span> <span>Reports</span></div>
+    <h1 class="page-title">Reports &amp; analytics</h1>
+    <p class="page-subtitle">Generate on-demand security reports from stored events. Export to CSV or PDF.</p>
+  </div>
+</div>
+
+{% for group, reports in groups.items %}
+  <div class="section-gap">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h2 class="card-title-sm mb-0"><svg class="icon icon-sm"><use href="#i-file-text"/></svg> {{ group }}</h2>
+    </div>
+    <div class="row g-3">
+      {% for report in reports %}
+        <div class="col-md-6 col-xl-4">
+          <a class="card-soc d-block h-100 text-reset" href="{% url 'reports:detail' report.slug %}">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <h5 class="card-title-sm mb-1">{{ report.title }}</h5>
+                  <p class="text-muted-2 small-2 mb-3">{{ report.description }}</p>
+                </div>
+                <span class="stat-icon"><svg class="icon"><use href="#i-chart"/></svg></span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="chip chip-sm">Last {{ report.days }} day{{ report.days|pluralize }}</span>
+                <span class="tiny text-accent">Open report →</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+
+<div class="card-soc section-gap">
+  <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-info"/></svg> About reporting</h5></div>
+  <div class="card-body small-2 text-soft">
+    <p class="mb-2">Every report is generated from the monitoring database at request time, so figures always match the dashboards.</p>
+    <ul class="mb-0 ps-3">
+      <li>CSV exports contain the full tabular result set for the selected period.</li>
+      <li>PDF exports include the summary, chart data table and the report rows.</li>
+      <li>Demo/simulated events are included where relevant and clearly labelled.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

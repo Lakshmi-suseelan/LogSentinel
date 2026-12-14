@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}IP Blocklist · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Response</span> <span>/</span> <span>IP blocklist</span></div>
+    <h1 class="page-title">IP blocklist</h1>
+    <p class="page-subtitle">Application-level blocks. Blocked addresses receive HTTP 403 from this Django application only.</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'ip_intelligence:list' %}"><svg class="icon icon-sm me-1"><use href="#i-globe"/></svg> IP intelligence</a>
+</div>
+
+<div class="alert alert-warning">
+  <div class="d-flex gap-2"><svg class="icon icon-sm mt-1"><use href="#i-info"/></svg><div>These blocks do <strong>not</strong> change operating-system firewall rules. They only stop the blocked address from using this web application.</div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-ban"/></svg> Active blocks</h5><div class="card-subtitle">{{ entries|length }} active block{{ entries|length|pluralize }}</div></div></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>IP address</th><th>Reason</th><th>Added by</th><th>Blocked at</th><th>Expires</th><th></th></tr></thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td class="mono"><a class="cell-primary" href="{% url 'ip_intelligence:detail' entry.ip %}">{{ entry.ip }}</a></td>
+                <td class="cell-muted">{{ entry.reason|truncatechars:60 }}</td>
+                <td class="cell-muted">{{ entry.added_by.username|default:"system" }}</td>
+                <td class="cell-muted">{{ entry.blocked_at|date:"d M H:i" }}</td>
+                <td class="cell-muted">{% if entry.expires_at %}{{ entry.expires_at|date:"d M Y H:i" }}{% if entry.is_expired %} <span class="badge-risk badge-neutral">expired</span>{% endif %}{% else %}Permanent{% endif %}</td>
+                <td>
+                  {% if user.can_manage_incidents %}
+                    <form method="post" action="{% url 'ip_intelligence:block_remove' entry.ip %}" data-confirm="Unblock {{ entry.ip }}?">
+                      {% csrf_token %}
+                      <button class="btn btn-success-soft btn-xs" type="submit">Unblock</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">{% include "partials/empty.html" with icon="ban" title="No active blocks" message="Block abusive addresses from an alert or the IP intelligence page." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if inactive %}
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-clock"/></svg> Recently unblocked</h5></div>
+        <div class="table-responsive-soc">
+          <table class="table-soc">
+            <thead><tr><th>IP address</th><th>Reason</th><th>Unblocked by</th><th>Unblocked at</th></tr></thead>
+            <tbody>
+              {% for entry in inactive %}
+                <tr>
+                  <td class="mono">{{ entry.ip }}</td>
+                  <td class="cell-muted">{{ entry.reason|truncatechars:50 }}</td>
+                  <td class="cell-muted">{{ entry.unblocked_by.username|default:"system" }}</td>
+                  <td class="cell-muted">{{ entry.unblocked_at|date:"d M Y H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-ban"/></svg> Block an address</h5></div>
+      <div class="card-body">
+        {% if user.can_manage_incidents %}
+          <form method="post" action="{% url 'ip_intelligence:block_add' %}" data-single-submit data-confirm="Block this IP at the application level?">
+            {% csrf_token %}
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.ip.id_for_label }}">IP address</label>
+              {{ form.ip }}
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.reason.id_for_label }}">Reason <span class="text-critical">*</span></label>
+              {{ form.reason }}
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="{{ form.expires_at.id_for_label }}">Expires at</label>
+              {{ form.expires_at }}
+              <div class="form-text">Optional — blank means permanent until manually removed.</div>
+            </div>
+            <button class="btn btn-danger-soft w-100" type="submit">Block IP</button>
+          </form>
+        {% else %}
+          <p class="text-muted-2 small-2 mb-0">Your role can view the blocklist but not modify it.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

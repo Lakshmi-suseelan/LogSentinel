@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}System Settings · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Administration</span> <span>/</span> <span>Settings</span></div>
+    <h1 class="page-title">System settings</h1>
+    <p class="page-subtitle">Tune monitoring, detection thresholds, risk weights and notification behaviour.</p>
+  </div>
+</div>
+
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+{% endif %}
+
+<form method="post" data-single-submit>
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-xl-7">
+      <div class="card-soc">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Monitoring &amp; detection</h5></div>
+        <div class="card-body">
+          <div class="form-section">
+            <div class="form-check mb-2">
+              {{ form.monitoring_enabled }}
+              <label class="form-check-label" for="{{ form.monitoring_enabled.id_for_label }}">{{ form.monitoring_enabled.label }}</label>
+              <div class="form-text">{{ form.monitoring_enabled.help_text }}</div>
+            </div>
+            <div class="form-check mb-3">
+              {{ form.automatic_detection }}
+              <label class="form-check-label" for="{{ form.automatic_detection.id_for_label }}">{{ form.automatic_detection.label }}</label>
+              <div class="form-text">{{ form.automatic_detection.help_text }}</div>
+            </div>
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ form.alert_cooldown_minutes.id_for_label }}">{{ form.alert_cooldown_minutes.label }}</label>
+                {{ form.alert_cooldown_minutes }}
+                {% for error in form.alert_cooldown_minutes.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                <div class="form-text">{{ form.alert_cooldown_minutes.help_text }}</div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ form.session_timeout_minutes.id_for_label }}">{{ form.session_timeout_minutes.label }}</label>
+                {{ form.session_timeout_minutes }}
+                {% for error in form.session_timeout_minutes.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ form.off_hours_start.id_for_label }}">{{ form.off_hours_start.label }} (start hour)</label>
+                {{ form.off_hours_start }}
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ form.off_hours_end.id_for_label }}">{{ form.off_hours_end.label }} (end hour)</label>
+                {{ form.off_hours_end }}
+              </div>
+            </div>
+            {% for error in form.off_hours_start.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            {% for error in form.off_hours_end.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Risk scoring weights</div>
+            <p class="form-text mt-0">Points added to an event's risk score for each indicator (total capped at 100).</p>
+            <div class="row g-2">
+              {% for field in form %}
+                {% if field.name == 'risk_weight_new_ip' or field.name == 'risk_weight_off_hours' or field.name == 'risk_weight_recent_failures' or field.name == 'risk_weight_watchlist' or field.name == 'risk_weight_blocklist' or field.name == 'risk_weight_country_change' %}
+                  <div class="col-sm-6">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-users"/></svg> Authentication &amp; access</h5></div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.login_rate_limit_attempts.id_for_label }}">{{ form.login_rate_limit_attempts.label }}</label>
+              {{ form.login_rate_limit_attempts }}
+              <div class="form-text">Failed attempts allowed before login throttling.</div>
+              {% for error in form.login_rate_limit_attempts.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.login_rate_limit_window_minutes.id_for_label }}">{{ form.login_rate_limit_window_minutes.label }}</label>
+              {{ form.login_rate_limit_window_minutes }}
+              <div class="form-text">Window used for the login throttle.</div>
+              {% for error in form.login_rate_limit_window_minutes.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-5">
+      <div class="card-soc">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Intelligence &amp; ingestion</h5></div>
+        <div class="card-body">
+          <div class="form-check mb-2">
+            {{ form.geo_lookup_enabled }}
+            <label class="form-check-label" for="{{ form.geo_lookup_enabled.id_for_label }}">{{ form.geo_lookup_enabled.label }}</label>
+            <div class="form-text">{{ form.geo_lookup_enabled.help_text }}</div>
+          </div>
+          <div class="form-check mb-3">
+            {{ form.ingest_enabled }}
+            <label class="form-check-label" for="{{ form.ingest_enabled.id_for_label }}">{{ form.ingest_enabled.label }}</label>
+            <div class="form-text">{{ form.ingest_enabled.help_text }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Email notifications</h5></div>
+        <div class="card-body">
+          <div class="form-check mb-2">
+            {{ form.email_notifications_enabled }}
+            <label class="form-check-label" for="{{ form.email_notifications_enabled.id_for_label }}">{{ form.email_notifications_enabled.label }}</label>
+          </div>
+          <label class="form-label" for="{{ form.notification_recipients.id_for_label }}">{{ form.notification_recipients.label }}</label>
+          {{ form.notification_recipients }}
+          <div class="form-text">{{ form.notification_recipients.help_text }}</div>
+          {% for error in form.notification_recipients.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-save"/></svg> Save</h5></div>
+        <div class="card-body">
+          <button class="btn btn-cyber w-100" type="submit"><svg class="icon icon-sm me-1"><use href="#i-save"/></svg> Save settings</button>
+          <div class="form-hint mt-2">Changes are applied immediately and recorded in the audit log.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card-soc section-gap">
+  <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-radar"/></svg> Detection rules</h5><div class="card-subtitle">Thresholds are evaluated against stored events within each window.</div></div><a class="tiny text-accent" href="{% url 'detection:rules' %}">Open detection page →</a></div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Rule</th><th>State</th><th>Threshold / window</th><th>Severity</th><th></th></tr></thead>
+      <tbody>
+        {% for rule in rules %}
+          <tr>
+            <td><div class="cell-primary">{{ rule.name }}</div><div class="cell-muted">{{ rule.description|truncatechars:80 }}</div></td>
+            <td>{% if rule.enabled %}<span class="badge-risk badge-low">Enabled</span>{% else %}<span class="badge-risk badge-neutral">Disabled</span>{% endif %}</td>
+            <td class="cell-muted">≥ {{ rule.threshold }}{% if rule.secondary_threshold %} / ≤ {{ rule.secondary_threshold }}{% endif %} in {{ rule.window_minutes }}m</td>
+            <td><span class="badge-risk {{ rule.severity_badge }}">{{ rule.get_severity_display }}</span></td>
+            <td class="text-end"><a class="btn btn-ghost btn-xs" href="{% url 'settings_manager:rule_edit' rule.pk %}"><svg class="icon icon-sm me-1"><use href="#i-edit"/></svg> Edit</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted-2 small-2">No detection rules configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

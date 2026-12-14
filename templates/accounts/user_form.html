@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit user{% else %}New user{% endif %} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'accounts:user_list' %}">Users</a> <span>/</span> <span>{% if mode == 'edit' %}Edit{% else %}New{% endif %}</span></div>
+    <h1 class="page-title">{% if mode == 'edit' %}Edit user{% else %}Create user{% endif %}</h1>
+    <p class="page-subtitle">{% if mode == 'edit' %}Update account details, role and access status.{% else %}Create a new SOC account with an assigned role.{% endif %}</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-user"/></svg> Account details</h5></div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" data-single-submit>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              {% if field.widget_type == 'checkbox' %}
+                <div class="form-check">
+                  {{ field }}
+                  <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </div>
+              {% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-critical">*</span>{% endif %}</label>
+                {{ field }}
+              {% endif %}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-save"/></svg> {% if mode == 'edit' %}Save changes{% else %}Create user{% endif %}</button>
+            <a class="btn btn-ghost" href="{% url 'accounts:user_list' %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-soc">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-shield"/></svg> Role permissions</h5></div>
+      <div class="card-body small-2 text-soft">
+        <p class="mb-2"><span class="badge-risk badge-critical">Administrator</span></p>
+        <p class="mb-3">Full access: settings, users, audit logs, detection rules, all response actions.</p>
+        <p class="mb-2"><span class="badge-risk badge-info">Security Analyst</span></p>
+        <p class="mb-3">Triage alerts, run detection, manage incidents and IP watch/block lists.</p>
+        <p class="mb-2"><span class="badge-risk badge-neutral">Viewer</span></p>
+        <p class="mb-0">Read-only access to dashboards, activity, alerts, incidents and reports.</p>
+      </div>
+    </div>
+    {% if mode == 'edit' and edit_user %}
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-key"/></svg> Password</h5></div>
+        <div class="card-body">
+          <p class="small-2 text-soft">Reset this user's password without knowing the old one.</p>
+          <a class="btn btn-ghost w-100" href="{% url 'accounts:user_set_password' edit_user.pk %}">Set new password</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

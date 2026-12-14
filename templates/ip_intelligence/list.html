@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}IP Intelligence · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Detection</span> <span>/</span> <span>IP intelligence</span></div>
+    <h1 class="page-title">IP intelligence</h1>
+    <p class="page-subtitle">Source addresses observed in authentication events, with watch and block state.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-ghost" href="{% url 'ip_intelligence:watchlist' %}"><svg class="icon icon-sm me-1"><use href="#i-watch"/></svg> Watchlist</a>
+    <a class="btn btn-ghost" href="{% url 'ip_intelligence:blocklist' %}"><svg class="icon icon-sm me-1"><use href="#i-ban"/></svg> Blocklist</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Unique source IPs</div><div class="stat-value">{{ counts.unique_ips }}</div><div class="stat-foot">Seen in login events</div></div><span class="stat-icon"><svg class="icon"><use href="#i-globe"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Watchlisted</div><div class="stat-value" style="color:var(--warning);">{{ counts.watchlist }}</div><div class="stat-foot">Under heightened monitoring</div></div><span class="stat-icon tint-warning"><svg class="icon"><use href="#i-watch"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Blocked</div><div class="stat-value" style="color:var(--danger);">{{ counts.blocklist }}</div><div class="stat-foot">Application-level blocks</div></div><span class="stat-icon tint-danger"><svg class="icon"><use href="#i-ban"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Enriched addresses</div><div class="stat-value">{{ counts.intel }}</div><div class="stat-foot">Cached geolocation results</div></div><span class="stat-icon tint-success"><svg class="icon"><use href="#i-database"/></svg></span></div></div>
+</div>
+
+<div class="card-soc mb-3">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="filter-field grow">
+        <label class="form-label" for="ipQ">Search IP</label>
+        <input class="form-control" id="ipQ" type="search" name="q" value="{{ q }}" placeholder="Exact or partial address">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="ipScope">Scope</label>
+        <select class="form-select" id="ipScope" name="scope">
+          <option value="">All addresses</option>
+          <option value="public" {% if scope == 'public' %}selected{% endif %}>Public only</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-filter"/></svg> Filter</button>
+        <a class="btn btn-ghost" href="{% url 'ip_intelligence:list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card-soc">
+  <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-globe"/></svg> Observed source addresses</h5><div class="card-subtitle">Ranked by event volume</div></div></div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>IP address</th><th>Location</th><th>Events</th><th>Failures</th><th>Suspicious</th><th>State</th><th>Last seen</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="mono" data-label="IP">
+              <a class="cell-primary" href="{% url 'ip_intelligence:detail' row.ip_address %}">{{ row.ip_address }}</a>
+              {% if not row.public %}<span class="badge-risk badge-neutral ms-1">private</span>{% endif %}
+            </td>
+            <td class="cell-muted" data-label="Location">
+              {% if row.intel and row.intel.success %}{{ row.intel.display_location }}{% if row.intel.is_simulated %} <span class="badge-risk badge-sim">sim</span>{% endif %}{% else %}<span class="text-faint">Not enriched</span>{% endif %}
+            </td>
+            <td data-label="Events">{{ row.event_count }}</td>
+            <td data-label="Failures"><span class="text-{% if row.failures %}critical{% else %}soft{% endif %}">{{ row.failures }}</span></td>
+            <td data-label="Suspicious"><span class="text-{% if row.suspicious %}critical{% else %}soft{% endif %}">{{ row.suspicious }}</span></td>
+            <td data-label="State">
+              {% if row.blocked %}<span class="badge-risk badge-critical">Blocked</span>
+              {% elif row.watched %}<span class="badge-risk badge-high">Watched</span>
+              {% else %}<span class="badge-risk badge-neutral">Normal</span>{% endif %}
+            </td>
+            <td class="cell-muted" data-label="Last seen">{{ row.last_seen|date:"M d, H:i" }}</td>
+            <td><a class="btn btn-ghost btn-xs" href="{% url 'ip_intelligence:detail' row.ip_address %}">Inspect</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">{% include "partials/empty.html" with icon="globe" title="No source IPs yet" message="Addresses appear here once login events are recorded or logs imported." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

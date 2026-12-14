@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Log Sources · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Administration</span> <span>/</span> <span>Log sources</span></div>
+    <h1 class="page-title">Log sources</h1>
+    <p class="page-subtitle">Configure web, Linux auth.log, systemd journal and sample log ingestion with health tracking.</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Sources</div><div class="stat-value">{{ stats.total }}</div><div class="stat-foot">{{ stats.active }} active</div></div><span class="stat-icon"><svg class="icon"><use href="#i-server"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Healthy</div><div class="stat-value" style="color:var(--success);">{{ stats.healthy }}</div><div class="stat-foot">Collecting without errors</div></div><span class="stat-icon tint-success"><svg class="icon"><use href="#i-check"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Needs attention</div><div class="stat-value" style="color:var(--danger);">{{ stats.errors }}</div><div class="stat-foot">Missing / permission / error</div></div><span class="stat-icon tint-danger"><svg class="icon"><use href="#i-alert-triangle"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Events collected</div><div class="stat-value">{{ stats.events }}</div><div class="stat-foot">Across all sources</div></div><span class="stat-icon tint-purple"><svg class="icon"><use href="#i-database"/></svg></span></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-soc">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-server"/></svg> Configured sources</h5><div class="card-subtitle">Incremental readers track byte position and handle log rotation.</div></div></div>
+      <div class="table-responsive-soc">
+        <table class="table-soc">
+          <thead><tr><th>Source</th><th>Type</th><th>Health</th><th>Events</th><th>Last ingest</th><th></th></tr></thead>
+          <tbody>
+            {% for source in sources %}
+              <tr>
+                <td>
+                  <a class="cell-primary" href="{% url 'log_collector:source_detail' source.pk %}">{{ source.name }}</a>
+                  <div class="cell-muted mono">{{ source.path|default:"Web / remote API"|truncatechars:44 }}</div>
+                </td>
+                <td><span class="badge-risk badge-neutral">{{ source.get_source_type_display }}</span></td>
+                <td><span class="badge-risk {{ source.health_badge }}">{{ source.get_health_display }}</span>{% if source.status_message %}<div class="cell-muted tiny">{{ source.status_message|truncatechars:44 }}</div>{% endif %}</td>
+                <td>{{ source.event_count }}</td>
+                <td class="cell-muted">{{ source.last_ingested_at|date:"M d, H:i"|default:"Never" }}</td>
+                <td class="text-end">
+                  <div class="d-flex gap-1 justify-content-end flex-wrap">
+                    <a class="btn btn-ghost btn-xs" href="{% url 'log_collector:source_detail' source.pk %}">Open</a>
+                    {% if user.can_manage_security %}
+                      {% if source.can_read_locally %}
+                        <form method="post" action="{% url 'log_collector:source_collect' source.pk %}">
+                          {% csrf_token %}
+                          <button class="btn btn-ghost btn-xs" type="submit">Collect</button>
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{% url 'log_collector:source_toggle' source.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-ghost btn-xs" type="submit">{% if source.is_active %}Disable{% else %}Enable{% endif %}</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">{% include "partials/empty.html" with icon="server" title="No log sources" message="Create a source or upload a sample auth.log to begin." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    {% if user.can_manage_security %}
+      <div class="card-soc">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-plus"/></svg> New source</h5></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'log_collector:source_create' %}" data-single-submit>
+            {% csrf_token %}
+            {% for field in form %}
+              <div class="mb-2">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            <button class="btn btn-cyber w-100" type="submit">Create source</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if user.can_manage_incidents %}
+      <div class="card-soc section-gap">
+        <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-upload"/></svg> Import sample log</h5></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'log_collector:sample_upload' %}" enctype="multipart/form-data" data-single-submit>
+            {% csrf_token %}
+            {% for field in upload_form %}
+              <div class="mb-2">
+                {% if field.widget_type == 'checkbox' %}
+                  <div class="form-check">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  </div>
+                {% else %}
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            <button class="btn btn-cyber w-100" type="submit">Upload &amp; import</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card-soc section-gap">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-terminal"/></svg> Collector API</h5></div>
+      <div class="card-body small-2 text-soft">
+        <p class="mb-2">Push auth log lines from a Linux host using the token-authenticated endpoint:</p>
+        <div class="code-block">POST {{ api_url }}
+X-Ingest-Token: &lt;SECURITY_INGEST_TOKEN&gt;
+Content-Type: application/json
+
+{"source_name": "linux-host-1", "hostname": "web01", "lines": ["…"]}</div>
+        <p class="mb-0 mt-2">See <span class="mono">scripts/linux_collector.py</span> for a ready-to-run collector helper.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

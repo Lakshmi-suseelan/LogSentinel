@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ report.title }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><a href="{% url 'reports:index' %}">Reports</a> <span>/</span> <span>{{ report.title }}</span></div>
+    <h1 class="page-title">{{ report.title }}</h1>
+    <p class="page-subtitle">{{ report.description }} · Period: {{ report.period_label }} · Generated {{ report.generated_at|date:"d M Y H:i" }}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}&export=csv"><svg class="icon icon-sm me-1"><use href="#i-download"/></svg> Export CSV</a>
+    <a class="btn btn-ghost" href="?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}&export=pdf"><svg class="icon icon-sm me-1"><use href="#i-file-text"/></svg> Export PDF</a>
+  </div>
+</div>
+
+<div class="card-soc mb-3">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="filter-field">
+        <label class="form-label" for="reportStart">Start date</label>
+        <input class="form-control" id="reportStart" type="date" name="start" value="{{ start|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="reportEnd">End date</label>
+        <input class="form-control" id="reportEnd" type="date" name="end" value="{{ end|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}">
+      </div>
+      <div class="d-flex gap-2 align-items-end">
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-refresh"/></svg> Regenerate</button>
+        <a class="btn btn-ghost" href="{% url 'reports:detail' report.slug %}">Reset period</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if report.summary %}
+  <div class="stat-grid">
+    {% for item in report.summary %}
+      <div class="stat-card">
+        <div class="stat-top">
+          <div>
+            <div class="stat-label">{{ item.label }}</div>
+            <div class="stat-value">{{ item.value }}</div>
+          </div>
+          <span class="stat-icon"><svg class="icon"><use href="#i-chart"/></svg></span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="row g-3 section-gap">
+  <div class="col-xl-7">
+    <div class="card-soc" style="height:100%;">
+      <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-chart"/></svg> Visual summary</h5><div class="card-subtitle">Generated from the report rows</div></div></div>
+      <div class="card-body">
+        {% if report.chart.labels %}
+          <div class="chart-box chart-lg"><canvas id="reportChart"></canvas></div>
+          {{ report.chart|json_script:"reportChart-data" }}
+          <div data-chart="reportChart" hidden></div>
+        {% else %}
+          <div class="empty-state"><div class="empty-icon"><svg class="icon icon-lg"><use href="#i-chart"/></svg></div><h6>No chart data</h6><p>There are no rows for the selected period.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card-soc" style="height:100%;">
+      <div class="card-header"><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-info"/></svg> Report notes</h5></div>
+      <div class="card-body small-2 text-soft">
+        <p>Rows in report: <strong>{{ report.row_count }}</strong></p>
+        <p>Export formats: <strong>CSV</strong>, <strong>PDF</strong>.</p>
+        {% if report.notes %}
+          <ul class="mb-0 ps-3">
+            {% for note in report.notes %}<li>{{ note }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="mb-0">No additional notes for this report.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-soc section-gap">
+  <div class="card-header"><div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-list"/></svg> Report rows</h5><div class="card-subtitle">Showing up to 100 rows in the browser; exports contain the full result.</div></div></div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead>
+        <tr>{% for column in report.columns %}<th>{{ column }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in report.preview_rows %}
+          <tr>
+            {% for cell in row %}<td class="{% if forloop.first %}cell-muted mono{% endif %}">{{ cell }}</td>{% endfor %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="{{ report.columns|length }}">{% include "partials/empty.html" with icon="file-text" title="No data for this period" message="Choose a wider date range or import more authentication events." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

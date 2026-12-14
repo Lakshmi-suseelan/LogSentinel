@@ -1,0 +1,71 @@
+{% load static %}
+<aside class="sidebar" id="sidebar">
+  <a class="sidebar-brand" href="{% url 'dashboard:overview' %}">
+    <span class="brand-mark"><svg class="icon"><use href="#i-shield"/></svg></span>
+    <span class="brand-text">
+      <span class="brand-name">Sentinel SOC</span>
+      <span class="brand-sub">Login Threat Detection</span>
+    </span>
+  </a>
+
+  <div class="sidebar-scroll">
+    <div class="nav-section">Overview</div>
+    <a class="sidebar-link {% if active_nav == 'overview' %}active{% endif %}" href="{% url 'dashboard:overview' %}">
+      <svg class="icon"><use href="#i-grid"/></svg><span>Security Overview</span>
+    </a>
+
+    <div class="nav-section">Monitoring</div>
+    <a class="sidebar-link {% if active_nav == 'activity' %}active{% endif %}" href="{% url 'monitoring:activity_list' %}">
+      <svg class="icon"><use href="#i-activity"/></svg><span>Login Activity</span>
+    </a>
+    <a class="sidebar-link {% if active_nav == 'analytics' %}active{% endif %}" href="{% url 'analytics:index' %}">
+      <svg class="icon"><use href="#i-chart"/></svg><span>Security Analytics</span>
+    </a>
+
+    <div class="nav-section">Detection</div>
+    <a class="sidebar-link {% if active_nav == 'detection' %}active{% endif %}" href="{% url 'detection:rules' %}">
+      <svg class="icon"><use href="#i-radar"/></svg><span>Threat Detection</span>
+    </a>
+    <a class="sidebar-link {% if active_nav == 'ip_intel' %}active{% endif %}" href="{% url 'ip_intelligence:list' %}">
+      <svg class="icon"><use href="#i-globe"/></svg><span>IP Intelligence</span>
+    </a>
+    <a class="sidebar-link {% if active_nav == 'alerts' %}active{% endif %}" href="{% url 'alerts:list' %}">
+      <svg class="icon"><use href="#i-bell"/></svg><span>Security Alerts</span>
+    </a>
+
+    <div class="nav-section">Response</div>
+    <a class="sidebar-link {% if active_nav == 'incidents' %}active{% endif %}" href="{% url 'incidents:list' %}">
+      <svg class="icon"><use href="#i-folder"/></svg><span>Incident Management</span>
+    </a>
+    <a class="sidebar-link {% if active_nav == 'watchlist' %}active{% endif %}" href="{% url 'ip_intelligence:watchlist' %}">
+      <svg class="icon"><use href="#i-watch"/></svg><span>IP Watchlist</span>
+    </a>
+    <a class="sidebar-link {% if active_nav == 'blocklist' %}active{% endif %}" href="{% url 'ip_intelligence:blocklist' %}">
+      <svg class="icon"><use href="#i-ban"/></svg><span>IP Blocklist</span>
+    </a>
+    <a class="sidebar-link {% if active_nav == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}">
+      <svg class="icon"><use href="#i-file-text"/></svg><span>Reports</span>
+    </a>
+
+    <div class="nav-section">Administration</div>
+    <a class="sidebar-link {% if active_nav == 'sources' %}active{% endif %}" href="{% url 'log_collector:sources' %}">
+      <svg class="icon"><use href="#i-server"/></svg><span>Log Sources</span>
+    </a>
+    {% if user.is_admin_role %}
+      <a class="sidebar-link {% if active_nav == 'users' %}active{% endif %}" href="{% url 'accounts:user_list' %}">
+        <svg class="icon"><use href="#i-users"/></svg><span>User Management</span>
+      </a>
+      <a class="sidebar-link {% if active_nav == 'audit' %}active{% endif %}" href="{% url 'audit:list' %}">
+        <svg class="icon"><use href="#i-clipboard"/></svg><span>Audit Logs</span>
+      </a>
+      <a class="sidebar-link {% if active_nav == 'settings' %}active{% endif %}" href="{% url 'settings_manager:settings' %}">
+        <svg class="icon"><use href="#i-settings"/></svg><span>Settings</span>
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="sidebar-footer">
+    <span class="status-dot pulse-dot"></span>
+    <span>Monitoring active · v1.0</span>
+  </div>
+</aside>

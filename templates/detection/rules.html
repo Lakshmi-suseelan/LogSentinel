@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Threat Detection · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="breadcrumb-soc"><span>Detection</span> <span>/</span> <span>Rules</span></div>
+    <h1 class="page-title">Threat detection</h1>
+    <p class="page-subtitle">Rules evaluate stored authentication events and create deduplicated alerts.</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    {% if last_run %}
+      <span class="chip">Last scan: {{ last_run.time }} by {{ last_run.by }} · {{ last_run.alerts_created }} new</span>
+    {% endif %}
+    {% if user.can_manage_incidents %}
+      <form method="post" action="{% url 'detection:run_scan' %}" data-single-submit>
+        {% csrf_token %}
+        <button class="btn btn-cyber" type="submit"><svg class="icon icon-sm me-1"><use href="#i-play"/></svg> Run detection now</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Rules total</div><div class="stat-value">{{ rules|length }}</div><div class="stat-foot">{{ enabled_count }} enabled</div></div><span class="stat-icon"><svg class="icon"><use href="#i-radar"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Monitoring</div><div class="stat-value" style="font-size:1.15rem;color:{% if security_config.monitoring_enabled %}var(--success){% else %}var(--danger){% endif %};">{% if security_config.monitoring_enabled %}Active{% else %}Paused{% endif %}</div><div class="stat-foot">Automatic detection {% if security_config.automatic_detection %}on{% else %}off{% endif %}</div></div><span class="stat-icon tint-success"><svg class="icon"><use href="#i-shield"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Alert cooldown</div><div class="stat-value" style="font-size:1.35rem;">{{ security_config.alert_cooldown_minutes }}m</div><div class="stat-foot">Deduplication window</div></div><span class="stat-icon tint-warning"><svg class="icon"><use href="#i-clock"/></svg></span></div></div>
+  <div class="stat-card"><div class="stat-top"><div><div class="stat-label">Off-hours window</div><div class="stat-value" style="font-size:1.35rem;">{{ security_config.off_hours_label }}</div><div class="stat-foot">Used by risk scoring</div></div><span class="stat-icon tint-purple"><svg class="icon"><use href="#i-clock"/></svg></span></div></div>
+</div>
+
+<div class="card-soc">
+  <div class="card-header">
+    <div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-list"/></svg> Detection rules</h5><div class="card-subtitle">Thresholds and windows are editable by administrators.</div></div>
+  </div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Rule</th><th>Category</th><th>State</th><th>Threshold / window</th><th>Severity</th><th>Alerts</th><th></th></tr></thead>
+      <tbody>
+        {% for rule in rules %}
+          <tr>
+            <td>
+              <div class="cell-primary">{{ rule.name }}</div>
+              <div class="cell-muted">{{ rule.description|truncatechars:90 }}</div>
+            </td>
+            <td><span class="badge-risk badge-neutral">{{ rule.get_category_display }}</span></td>
+            <td>
+              {% if rule.enabled %}<span class="badge-risk badge-low"><span class="badge-dot"></span> Enabled</span>
+              {% else %}<span class="badge-risk badge-neutral">Disabled</span>{% endif %}
+            </td>
+            <td class="cell-muted">
+              ≥ {{ rule.threshold }}{% if rule.secondary_threshold %} / ≤ {{ rule.secondary_threshold }}{% endif %}
+              in {{ rule.window_minutes }}m
+            </td>
+            <td><span class="badge-risk {{ rule.severity_badge|default:'badge-high' }}">{{ rule.get_severity_display }}</span></td>
+            <td class="cell-muted">{{ rule.alert_count }}</td>
+            <td class="text-end">
+              {% if user.can_manage_security %}
+                <a class="btn btn-ghost btn-xs" href="{% url 'settings_manager:rule_edit' rule.pk %}"><svg class="icon icon-sm me-1"><use href="#i-edit"/></svg> Edit</a>
+              {% else %}
+                <span class="text-faint tiny">View only</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">{% include "partials/empty.html" with icon="radar" title="No rules configured" message="Run migrations to seed the default detection rules." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card-soc section-gap">
+  <div class="card-header">
+    <div><h5 class="card-title-sm"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Latest detections</h5></div>
+    <a class="tiny text-accent" href="{% url 'alerts:list' %}">All alerts →</a>
+  </div>
+  <div class="table-responsive-soc">
+    <table class="table-soc">
+      <thead><tr><th>Alert</th><th>Detection</th><th>Severity</th><th>Status</th><th>Events</th><th>Last seen</th></tr></thead>
+      <tbody>
+        {% for alert in recent_alerts %}
+          <tr>
+            <td><a class="cell-primary" href="{% url 'alerts:detail' alert.pk %}">{{ alert.title|truncatechars:52 }}</a><div class="cell-muted mono">{{ alert.alert_id }}</div></td>
+            <td class="cell-muted">{{ alert.rule.name|default:alert.detection_type }}</td>
+            <td><span class="badge-risk {{ alert.severity_badge }}">{{ alert.get_severity_display }}</span></td>
+            <td><span class="badge-risk {{ alert.status_badge }}">{{ alert.get_status_display }}</span></td>
+            <td class="cell-muted">{{ alert.event_count }}</td>
+            <td class="cell-muted">{{ alert.last_detected|timesince }} ago</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">{% include "partials/empty.html" with icon="bell" title="No detections yet" message="Run a scan after importing logs or generating demo data." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
